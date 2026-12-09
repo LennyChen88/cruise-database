@@ -334,7 +334,7 @@
 @media (max-width:768px){
   .topbar .wrap{flex-direction:column;align-items:stretch}
   .search{width:100%}
-  nav{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  nav{overflow-x:visible;flex-wrap:wrap;justify-content:flex-start;padding-bottom:4px;-webkit-overflow-scrolling:touch}
   nav button{padding:10px 12px}
   .search input{font-size:16px}
   #portmap{height:300px}
@@ -460,7 +460,6 @@
         <option value="1980">1980–1989</option>
         <option value="before">1979 及以前</option>
       </select>
-      <button class="exp" id="expCos">⬇ 导出 CSV</button>
     </div>
     <div class="count" id="coCount"></div>
     <div class="grid co-grid" id="coGrid" style="margin-top:12px"></div>
@@ -520,7 +519,6 @@
       <select id="shipFlag" title="船旗/船籍">
         <option value="">全部船旗/船籍</option>
       </select>
-      <button class="exp" id="expShips">⬇ 导出 CSV</button>
     </div>
     <div class="count" id="shipCount"></div>
     <p class="hint" id="shipFacHint"></p>
@@ -553,7 +551,6 @@
         <option value="亚太">亚太</option>
         <option value="南美">南美</option>
       </select>
-      <button class="exp" id="expPorts">⬇ 导出 CSV</button>
     </div>
     <div class="count" id="portCount"></div>
     <div class="grid" id="portGrid" style="margin-top:12px"></div>
@@ -692,7 +689,7 @@ const I18N={
     histLegendPax:'■ 客量（百万·左轴）', histLegendFleet:'● 船队数量（艘·右轴）', histLegendCap:'● 运力（千标准床位·右轴）', histLegendEst:'* 为估算',
     histFoot:'数据来源：CLIA《State of the Cruise Industry》2026 与 OneSpaWorld 投资者材料。客量：1985–2014 为 CLIA 北美 Legacy 库，2015 起口径调整、2016 起为 CLIA One reSource 全球标准化库，跨年比较请留意口径变化；2020–2021 受新冠停航影响客量骤降。船队：2018–2025 为 CLIA 成员远洋船队实测（2024 首破 300 艘、2025 达 310 艘）。运力（标准床位 lower berths）：2018≈506k、2024≈677k 为 CLIA 实测锚点；其余年份为基于增长趋势的估算值（*），正式发布前请以 CLIA 原始报告核对。',
     coT:'邮轮品牌', coS:'全球主要邮轮品牌一览，按所属集团与细分市场归类——从大众度假到奢华远征，一图看清品牌版图。', coUrl:'官网',
-    shipT:'船队 / 船舶档案', shipS:'覆盖全品牌主要运营船舶（含订单与在役），可按动力类型与公司筛选，支持导出 CSV',
+    shipT:'船队 / 船舶档案', shipS:'覆盖全品牌主要运营船舶（含订单与在役），可按动力类型与公司筛选',
     portT:'邮轮港口', portS:'全球主要邮轮港年客流量（2024）与地图分布，可按区域筛选；卡片含官方网址', poUrl:'官网',
     routeT:'航区航线', routeS:'邮轮航区展示各大区客量、母港与航季；邮轮航线梳理环球、区域环形、往返、季节性转移与无目的地等典型航线及示意。',
     areaSubT:'邮轮航区', areaSubS:'按大区划分的主要邮轮航线区域，含 2024 年客量、同比、主要母港与航季特征。',
@@ -717,8 +714,8 @@ const I18N={
     builderAll:'全部船厂', classAll:'全部级别', yearAll:'全部年份', yearOrder:'订单与在建', gtAll:'全部吨位',
     paxAll:'全部载客量', deckAll:'全部甲板数',
     orderT:'订单与在建（交付倒计时）', orderS:'主要邮轮公司 2026–2028 年计划交付的新船；倒计时按当前日期实时计算。交付日期为公开计划的预计值，可能调整。',
-    orderDeliverLbl:'计划交付', orderCountdownLbl:'距交付', orderStatusBuilding:'在建', orderStatusOrdered:'订单', orderDelivered:'已交付',
-    exp:'⬇ 导出 CSV', piRegion:'地区', piCountry:'国家', piCity:'所在城市', piHydro:'水文', piClimate:'气候', piTransport:'交通', piEconomy:'经济', piImg:'典型图片', piEmpty:'点击地图上的港口标记，查看该港的地区 / 国家、所在城市、水文·气候·交通·经济概况与典型图片。', srcNote:'数据来源：CLIA 2025/2026 报告、各集团财报、IMO、CDC VSP、Marine Insight/Cruise Hive。船队已覆盖全品牌主要运营船舶；部分船员数/造价为估算，正式发布前请核对。实时数据 API 接入见文件顶部 API_CONFIG。',
+    orderDeliverLbl:'交付日期', orderCountdownLbl:'距交付', orderStatusBuilding:'在建', orderStatusOrdered:'订单', orderDelivered:'已交付',
+    piRegion:'地区', piCountry:'国家', piCity:'所在城市', piHydro:'水文', piClimate:'气候', piTransport:'交通', piEconomy:'经济', piImg:'典型图片', piEmpty:'点击地图上的港口标记，查看该港的地区 / 国家、所在城市、水文·气候·交通·经济概况与典型图片。', srcNote:'数据来源：CLIA 2025/2026 报告、各集团财报、IMO、CDC VSP、Marine Insight/Cruise Hive。船队已覆盖全品牌主要运营船舶；部分船员数/造价为估算，正式发布前请核对。实时数据 API 接入见文件顶部 API_CONFIG。',
     newsT:'行业动态', newsS:'邮轮行业要闻、新闻与大事件——政策动向、新船首航、企业并购、市场数据等，持续整理中。', newsLead:'汇聚邮轮行业的关键动态：监管政策、新船交付、企业战略、市场研究与突发事件。',
     voyagesT:'邮轮航次', voyagesS:'未来航次、票价与预订信息——按航线区域、母港、时长与船型检索，附官方预订入口（数据整理中）。',
     travelT:'邮轮旅游', travelS:'邮轮旅游的常识、行前准备、实用贴士与游客分享——帮你从第一次登船到玩转海上假期。',
@@ -758,7 +755,7 @@ const I18N={
     builderAll:'All builders', classAll:'All classes', yearAll:'All years', yearOrder:'On Order & Under Construction', gtAll:'All tonnage',
     paxAll:'All capacity', deckAll:'All decks',
     orderT:'On Order & Under Construction (Delivery Countdown)', orderS:'Major cruise lines’ planned deliveries 2026–2028; countdown computed live from today. Delivery dates are public planned estimates and may shift.',
-    orderDeliverLbl:'Planned delivery', orderCountdownLbl:'To delivery', orderStatusBuilding:'Building', orderStatusOrdered:'Ordered', orderDelivered:'Delivered',
+    orderDeliverLbl:'Delivery date', orderCountdownLbl:'To delivery', orderStatusBuilding:'Building', orderStatusOrdered:'Ordered', orderDelivered:'Delivered',
     exp:'⬇ Export CSV', piRegion:'Region', piCountry:'Country', piCity:'City', piHydro:'Hydrography', piClimate:'Climate', piTransport:'Transport', piEconomy:'Economy', piImg:'Typical scene', piEmpty:'Click a port marker on the map to see its region / country, city, and hydrography·climate·transport·economy overview with a typical scene image.', srcNote:'Sources: CLIA 2025/2026, company filings, IMO, CDC VSP, Marine Insight/Cruise Hive. Fleet covers major operating vessels across all brands; some crew/cost figures are estimates—verify before publishing. Live API integration: see API_CONFIG at top of file.',
     newsT:'Industry News', newsS:'Cruise industry headlines, news and major events — policy moves, newbuild debuts, M&A, market data. Curating…', newsLead:'Key developments across the cruise industry: regulation, newbuilds, corporate strategy, market research and breaking events.',
     voyagesT:'Voyages', voyagesS:'Future sailings, fares and booking info — search by region, homeport, duration and ship type, with official booking links (curating).',
@@ -2454,14 +2451,6 @@ function renderCompanies(){
     <div class="co-actions"><button class="co-fleet-btn" onclick="gotoFleet(${companies.indexOf(c)})">${lang==='en'?'View fleet':'查看船队'} →</button></div></div></div>`).join('') || '<div class="empty">'+T('empty')+'</div>';
 }
 ['coSearch','coType','coRegion','coDecade'].forEach(id=>document.getElementById(id).addEventListener('input',renderCompanies));
-document.getElementById('expCos').addEventListener('click',()=>{
-  const list=getFilteredCos();
-  const headers= lang==='en'?["Company","HQ","Type","Revenue(2024)","Fleet","Note","Website"]
-    :["公司名称","总部","类型","营收(2024)","船队","备注","官网"];
-  const rows=list.map(c=> lang==='en'?[c.nameEn,c.hqEn,c.type,c.revenue,c.fleet,c.noteEn,c.url]
-    :[c.name,c.hq,c.type,c.revenue,c.fleet,c.note,c.url]);
-  downloadCSV((lang==='en'?'cruise-companies':'邮轮公司品牌')+'.csv', toCSV(headers,rows));
-});
 renderCompanies();
 
 /* ships */
@@ -2632,19 +2621,6 @@ function updateFleetBanner(){
     b.innerHTML='<span class="fb-label">'+(lang==='en'?'Fleet filter':'正在查看船队')+'：<b>'+fleetName+'</b></span> <button class="fb-clear" onclick="gotoFleet(-1)">'+(lang==='en'?'Clear':'清除')+'</button>';
   } else { b.style.display='none'; b.innerHTML=''; }
 }
-document.getElementById('expShips').addEventListener('click',()=>{
-  const list=getFilteredShips();
-  const headers= lang==='en'
-    ?["Ship","Brand","Group","Class","GT","Length","Decks","Pax(double)","Pax(max)","Crew","Year","Builder","Propulsion","Cost","Flag/Registry","Note","Cabins","Dining","Pools","Special facilities"]
-    :["船名","品牌","所属集团","级别","总吨位(GT)","长度","甲板数","双人载客","最大载客","船员","建造年份","造船厂","动力类型","造价","船旗/船籍","备注","舱房","餐厅","游泳池","特别设施"];
-  const rows=list.map(s=>[s.name,s.brand,s.company,s.cls,s.gt,s.len,s.decks,s.paxD,s.paxM,s.crew,s.year,s.builder,s.prop,s.cost,flagOf(s),s.note,
-    (s.cabins==='待核实'||s.cabins==null?'待核实':(s.cabins+' 间'+(s.cabinsDetail?'（'+s.cabinsDetail+'）':''))),
-    (s.restaurants==='待核实'||s.restaurants==null?'待核实':s.restaurants+' 间'),
-    (s.pools==='待核实'||s.pools==null?'待核实':s.pools+' 个'),
-    ((s.features&&s.features.length)?s.features.join(' / '):'待核实')
-  ]);
-  downloadCSV((lang==='en'?'cruise-fleet':'邮轮船队档案')+'.csv', toCSV(headers,rows));
-});
 renderShips();
 
 /* orders / under-construction + delivery countdown（按邮轮公司分组） */
@@ -2742,13 +2718,6 @@ function renderPorts(){
   }).join('') || '<div class="empty">'+(lang==='en'?'No matches':'未找到匹配结果')+'</div>';
 }
 ['portSearch','portRegion'].forEach(id=>document.getElementById(id).addEventListener('input',renderPorts));
-document.getElementById('expPorts').addEventListener('click',()=>{
-  const list=getFilteredPorts();
-  const headers= lang==='en'?["Port","Country","Region","2024 Pax","Terminals","Note","Official website"]
-    :["港口","国家","区域","2024客量","航站楼数","备注","官网"];
-  const rows=list.map(p=>[p.nameEn,p.countryEn,p.regionEn,p.pax,p.terminals||'',p.noteEn,p.url||'']);
-  downloadCSV((lang==='en'?'cruise-ports':'邮轮港口')+'.csv', toCSV(headers,rows));
-});
 renderPorts();
 
 function renderRouteAreas(){
@@ -3236,9 +3205,6 @@ function applyLang(){
   document.getElementById('shipKind').options[0].textContent=I18N[lang].kindAll;
   document.getElementById('shipFlag').options[0].textContent=I18N[lang].flagAll;
   { const prSel=document.getElementById('portRegion'); [...prSel.options].forEach(o=>{ o.textContent = o.value==='' ? I18N[lang].regionAll : (I18N[lang].regionMap && I18N[lang].regionMap[o.value] ? I18N[lang].regionMap[o.value] : o.textContent); }); }
-  document.getElementById('expCos').textContent=I18N[lang].exp;
-  document.getElementById('expShips').textContent=I18N[lang].exp;
-  document.getElementById('expPorts').textContent=I18N[lang].exp;
   document.getElementById('langBtn').textContent = lang==='zh'?'EN':'中';
   document.documentElement.lang = lang;
   if(canView()){
@@ -3582,7 +3548,6 @@ function applyAuthUI(){
   setCopyGuard(level==='member');
   const wm=document.getElementById('wm'); if(wm) wm.style.display=(level==='member')?'block':'none';
   if(level==='member') buildWatermark();
-  document.querySelectorAll('.exp').forEach(function(e){ e.style.display=(level==='senior')?'inline-block':'none'; });
 }
 
 /* 登录 / 注册 / 找回密码 弹窗 */
