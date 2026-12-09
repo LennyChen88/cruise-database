@@ -19,10 +19,10 @@
 </script>
 <style>
   :root{
-    --navy:#0b2545; --navy2:#13315c; --teal:#0e7c86; --teal-light:#1b9aaa;
-    --bg:#f4f7fa; --card:#ffffff; --line:#e2e8f0; --text:#1f2933;
-    --muted:#64748b; --red:#d7263d; --amber:#e8a33d; --green:#2a9d8f;
-    --shadow:0 2px 10px rgba(11,37,69,.08);
+    --navy:#1a4b8c; --navy2:#235a9e; --teal:#0ea5b8; --teal-light:#20b8cc;
+    --bg:#f0f5fc; --card:#ffffff; --line:#d0dde8; --text:#1a2744;
+    --muted:#5a6b82; --red:#dc3545; --amber:#e89b2a; --green:#1db88e;
+    --shadow:0 2px 12px rgba(26,75,140,.07);
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
@@ -33,8 +33,19 @@
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
   .topbar{position:sticky;top:0;z-index:20;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.12)}
   .topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 20px}
-  .search{flex:1;min-width:200px;display:flex;align-items:center;background:#fff;border-radius:8px;padding:6px 12px}
+  .search{flex:1;min-width:160px;max-width:380px;display:flex;align-items:center;background:#fff;border-radius:8px;padding:6px 12px;position:relative}
   .search input{border:none;outline:none;width:100%;font-size:14px;color:var(--text)}
+  .search-panel{display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(26,75,140,.12);border:1px solid var(--line);max-height:420px;overflow-y:auto;z-index:30;padding:8px 0}
+  .sp-group{padding:6px 14px 2px}
+  .sp-group+.sp-group{border-top:1px solid var(--line)}
+  .sp-gtitle{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  .sp-count{float:right;background:var(--bg);color:var(--navy);font-size:10px;padding:1px 7px;border-radius:99px;font-weight:600}
+  .sp-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text);transition:background .12s}
+  .sp-item:hover{background:var(--bg)}
+  .sp-item b{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-item span{font-size:11px;color:var(--muted);white-space:nowrap}
+  .sp-item small{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+  .sp-empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:13px}
   .langbtn{background:#fff;color:var(--navy);border:none;padding:7px 12px;border-radius:8px;font-weight:600;
     font-size:13px;cursor:pointer;white-space:nowrap}
   nav{display:flex;flex-wrap:wrap;gap:6px}
@@ -76,6 +87,19 @@
   .bar{height:9px;border-radius:5px;background:var(--teal);display:inline-block;vertical-align:middle}
   .pos{color:var(--green);font-weight:600}.neg{color:var(--red);font-weight:600}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .co-grid{grid-template-columns:repeat(2,1fr)}
+  .co-card{display:flex;gap:16px;align-items:flex-start}
+  .co-logo{flex:0 0 110px;height:84px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f4f6fb,#eaeefa);border-radius:10px;overflow:hidden;font-weight:800;font-size:30px;color:#2b6cb0;position:relative}
+  .co-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:9px;background:#fff}
+  .co-init{line-height:1}
+  .co-body{flex:1;min-width:0}
+  @media(max-width:640px){ .co-grid{grid-template-columns:1fr} .co-card{flex-direction:column} .co-logo{flex:none;width:100%;height:96px} }
+  .co-actions{margin-top:10px}
+  .co-fleet-btn{display:inline-block;padding:6px 14px;border:1px solid #2c7be5;background:#fff;color:#2c7be5;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+  .co-fleet-btn:hover{background:#2c7be5;color:#fff}
+  .fleet-banner{margin:10px 0;padding:8px 14px;background:#eef4ff;border:1px solid #cfe0ff;border-radius:8px;font-size:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .fleet-banner .fb-clear{margin-left:auto;padding:4px 12px;border:1px solid #2c7be5;background:#fff;color:#2c7be5;border-radius:16px;cursor:pointer;font-size:13px}
+  .fleet-banner .fb-clear:hover{background:#2c7be5;color:#fff}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;
     box-shadow:var(--shadow);transition:.15s}
   .card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(11,37,69,.14)}
@@ -116,6 +140,7 @@
   .pill.lng{background:#e6f4f5;color:var(--teal)}
   .pill.dual{background:#eaf4ea;color:var(--green)}
   .pill.conv{background:#f1f3f5;color:var(--muted)}
+  .pill.hybrid{background:#eef4ff;color:#2c7be5}
   details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;
     box-shadow:var(--shadow);overflow:hidden}
   details summary{cursor:pointer;padding:14px 16px;font-weight:600;color:var(--navy);font-size:15px;
@@ -232,13 +257,77 @@
   .routeFig{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
   .exLine{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.55}
   .exLbl{color:var(--teal);font-weight:600;margin-right:4px}
+  /* ===== 用户权限 / 登录注册 ===== */
+  .userbox{display:flex;align-items:center;gap:8px;margin-left:10px}
+  .userbox .ubtn{background:#fff;color:var(--navy);border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+  .userbox .ubtn.primary{background:var(--teal);color:#fff}
+  .userbox .ubtn.ghost{background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.3)}
+  .userbox .uinfo{color:#fff;font-size:13px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:8px}
+  .userbox .uinfo b{font-weight:700}
+  .userbox .ulevel{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--teal-light);color:#fff}
+  .userbox .ulevel.senior{background:#e0792b}
+  .auth-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(8,20,38,.55)}
+  .auth-modal.show{display:flex}
+  .auth-card{width:min(390px,92vw);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .auth-card h3{margin:0 0 4px;font-size:20px;color:var(--navy)}
+  .auth-card p.sub{margin:0 0 8px;font-size:13px;color:var(--muted)}
+  .auth-card label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:14px 0 6px}
+  .auth-card input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px}
+  .auth-card .row{display:flex;gap:10px;margin-top:18px}
+  .auth-card .row button{flex:1;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+  .auth-card .row .submit{background:var(--teal);color:#fff}
+  .auth-card .row .cancel{background:#eef2f5;color:var(--navy)}
+  .auth-err{color:#c0392b;font-size:13px;margin-top:12px;min-height:18px}
+  .auth-switch{margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+  .auth-switch a{color:var(--teal);cursor:pointer;font-weight:600}
+  /* 用户管理面板 */
+  .admin-card{width:min(720px,94vw)}
+  .admin-list{max-height:56vh;overflow:auto;margin:6px 0 4px;border:1px solid var(--line);border-radius:10px}
+  .admin-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .admin-tbl th,.admin-tbl td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  .admin-tbl th{background:#f1f5f9;color:var(--navy);font-weight:700;position:sticky;top:0}
+  .admin-tbl td.un{font-weight:700;color:var(--navy)}
+  .admin-tbl td.acts{min-width:180px}
+  .admin-tbl .ab{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 9px;margin:2px 4px 2px 0;font-size:12px;color:var(--navy)}
+  .admin-tbl .ab:hover{background:#f1f5f9}
+  .admin-tbl .ab.del{color:#c0392b;border-color:#f1c7c0}
+  .admin-tbl .ab.del:hover{background:#fdecea}
+  .locked-note{margin:18px 0 8px;padding:22px 20px;border:1px dashed var(--teal);border-radius:14px;background:#f3fafb;text-align:center;color:var(--navy)}
+  .locked-note .lk{font-size:34px}
+  .locked-note h4{margin:8px 0 6px;font-size:16px}
+  .locked-note p{margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.65}
+  .locked-note button{background:var(--teal);color:#fff;border:none;padding:10px 22px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+  /* 访客锁定：呈现层强制隐藏所有明细，与渲染时机解耦（优先级高于内联 display） */
+  .vsec.glocked > *:not(.locked-note):not(h2):not(.sub):not(.lead){display:none !important}
+  .subT{color:var(--navy);font-size:15px;margin:16px 0 8px;border-left:4px solid var(--teal);padding-left:10px}
+  .cardGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:6px 0 14px}
+  .infoCard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;box-shadow:var(--shadow)}
+  .infoCard .ic-date{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .infoCard .ic-title{font-weight:700;color:var(--navy);font-size:14.5px;margin-bottom:6px}
+  .infoCard .ic-meta{font-size:12.5px;color:var(--teal);margin-bottom:6px}
+  .infoCard .ic-body{font-size:13px;color:var(--text);line-height:1.6}
+  .infoCard .ic-book{display:inline-block;margin-top:6px;color:#fff;background:var(--teal);padding:4px 12px;border-radius:999px;font-size:12px;text-decoration:none}
+  .linksGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:6px 0 14px}
+  .linkCard{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;color:var(--text);text-decoration:none;box-shadow:var(--shadow)}
+  .linkCard:hover{border-color:var(--teal)}
+  .linkCard b{color:var(--navy);font-size:14px}
+  .linkCard span{font-size:12.5px;color:var(--muted)}
+.ic-img{width:100%;height:168px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#eef3f6;display:block}
+.ic-video{display:inline-flex;align-items:center;gap:4px;margin-top:8px;color:#fff;background:var(--navy);padding:4px 12px;border-radius:999px;font-size:12px;text-decoration:none}
+.ic-video:hover{background:var(--teal)}
+.lc-img{width:30px;height:30px;border-radius:7px;object-fit:contain;margin-bottom:6px;background:#f3f7fa}
+  .wm{position:fixed;inset:0;z-index:150;pointer-events:none;display:none;overflow:hidden}
+  .wm span{position:absolute;transform:rotate(-24deg);color:rgba(11,37,69,.09);font-size:15px;font-weight:700;white-space:nowrap}
+  body.nocopy{-webkit-user-select:none;user-select:none}
+  @media (max-width:768px){ .userbox .uinfo{font-size:12px;padding:4px 8px} .userbox .ubtn{padding:6px 10px;font-size:12px} .userbox .ulevel{display:none} }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0b2545">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-touch-icon" content="./icons/icon-192.png">
+<meta name="apple-touch-icon" content="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <style id="pwa-mobile">
 @media (max-width:768px){
   .topbar .wrap{flex-direction:column;align-items:stretch}
@@ -287,7 +376,13 @@
       <button data-view="routes">航线区域</button>
       <button data-view="regs">政策法规</button>
       <button data-view="trends">行业趋势</button>
+      <button data-view="news">行业动态</button>
+      <button data-view="voyages">邮轮航次</button>
+      <button data-view="travel">邮轮旅游</button>
+      <button data-view="services">邮轮服务</button>
+      <button data-view="links">友情链接</button>
     </nav>
+    <div class="userbox" id="userBox"></div>
   </div>
 </div>
 
@@ -339,11 +434,34 @@
         <option value="上市集团">上市集团</option>
         <option value="私有/家族">私有/家族</option>
         <option value="独立品牌">独立品牌</option>
+        <option value="合资">合资</option>
+        <option value="品牌（嘉年华旗下）">嘉年华旗下</option>
+        <option value="品牌（RCG 旗下）">RCG 旗下</option>
+        <option value="品牌（NCLH 旗下·高端）">NCLH 旗下·高端</option>
+        <option value="品牌（嘉年华旗下·奢华）">嘉年华·奢华</option>
+        <option value="品牌（RCG 旗下·奢华）">RCG·奢华</option>
+        <option value="品牌（NCLH 旗下·奢华）">NCLH·奢华</option>
+        <option value="品牌（奢华）">独立奢华</option>
+      </select>
+      <select id="coRegion">
+        <option value="">全部区位</option>
+        <option value="北美">北美</option>
+        <option value="欧洲">欧洲</option>
+        <option value="中国">中国</option>
+      </select>
+      <select id="coDecade">
+        <option value="">全部年份</option>
+        <option value="2020">2020 年以后</option>
+        <option value="2010">2010–2019</option>
+        <option value="2000">2000–2009</option>
+        <option value="1990">1990–1999</option>
+        <option value="1980">1980–1989</option>
+        <option value="before">1979 及以前</option>
       </select>
       <button class="exp" id="expCos">⬇ 导出 CSV</button>
     </div>
     <div class="count" id="coCount"></div>
-    <div class="grid" id="coGrid" style="margin-top:12px"></div>
+    <div class="grid co-grid" id="coGrid" style="margin-top:12px"></div>
   </section>
 
   <!-- SHIPS -->
@@ -404,6 +522,7 @@
     </div>
     <div class="count" id="shipCount"></div>
     <p class="hint" id="shipFacHint"></p>
+    <div id="fleetBanner" class="fleet-banner" style="display:none"></div>
     <div class="grid" id="shipGrid" style="margin-top:12px"></div>
     <h3 class="subsect" id="orderT" style="margin-top:28px"></h3>
     <div class="sub" id="orderS"></div>
@@ -498,6 +617,42 @@
     <div id="trendList"></div>
   </section>
 
+  <!-- NEWS 行业动态 -->
+  <section id="news" class="vsec hidden">
+    <h2 id="newsT">行业动态</h2>
+    <div class="sub" id="newsS"></div>
+    <p class="lead" id="newsLead"></p>
+    <div id="newsList"></div>
+  </section>
+
+  <!-- VOYAGES 邮轮航次 -->
+  <section id="voyages" class="vsec hidden">
+    <h2 id="voyagesT">邮轮航次</h2>
+    <div class="sub" id="voyagesS"></div>
+    <div id="voyageList"></div>
+  </section>
+
+  <!-- TRAVEL 邮轮旅游 -->
+  <section id="travel" class="vsec hidden">
+    <h2 id="travelT">邮轮旅游</h2>
+    <div class="sub" id="travelS"></div>
+    <div id="travelList"></div>
+  </section>
+
+  <!-- SERVICES 邮轮服务 -->
+  <section id="services" class="vsec hidden">
+    <h2 id="servicesT">邮轮服务</h2>
+    <div class="sub" id="servicesS"></div>
+    <div id="serviceList"></div>
+  </section>
+
+  <!-- LINKS 友情链接 -->
+  <section id="links" class="vsec hidden">
+    <h2 id="linksT">友情链接</h2>
+    <div class="sub" id="linksS"></div>
+    <div id="linkList"></div>
+  </section>
+
   <div class="src" id="srcNote"></div>
 </div>
 
@@ -528,7 +683,7 @@ async function loadFleetLive(){
 let lang='zh';
 const I18N={
   zh:{
-    nav:['行业概览','邮轮品牌','船队档案','部门岗位','邮轮港口','航区航线','政策法规','行业趋势'],
+    nav:['行业概览','邮轮品牌','船队档案','部门岗位','邮轮港口','航区航线','政策法规','行业趋势','行业动态','邮轮航次','邮轮旅游','邮轮服务','友情链接'],
     overviewT:'行业概览 (2024)', overviewS:'数据来源：CLIA《State of the Cruise Industry 2025/2026》及公司财报', overviewLead:'邮轮，是一座漂在海上、会移动的度假小镇。白天的它是酒店、餐厅、剧院与泳池的集合体，入夜后便悄然启航，让你在睡梦中从一座海岸城市滑向另一座海岸城市。如今的国际邮轮业早已不只是“豪华旅行”的代名词：三百多艘远洋巨轮每年搭载数千万人次，穿行于加勒比的海风、地中海的落日与北欧的峡湾之间，成为环球旅游版图中不可忽视的一极。这一页，我们用一组数字，带你快速看见这个行业的体量、节奏与魅力。',
     histT:'历年全球客量 (1985–2025)', histS:'选择起始年份、窗口长度与曲线指标，下方同时呈现连续年份的全球远洋邮轮客量、同比、船队规模与运力。',
     histStartLbl:'起始年份', histLenLbl:'窗口长度', histMetricLbl:'曲线指标', histYearH:'年份', histPaxH:'客量 (百万)', histYoyH:'同比', histFleetH:'船队 (艘)', histCapH:'运力 (千床位)',
@@ -561,10 +716,15 @@ const I18N={
     paxAll:'全部载客量', deckAll:'全部甲板数',
     orderT:'订单与在建（交付倒计时）', orderS:'主要邮轮公司 2026–2028 年计划交付的新船；倒计时按当前日期实时计算。交付日期为公开计划的预计值，可能调整。',
     orderDeliverLbl:'计划交付', orderCountdownLbl:'距交付', orderStatusBuilding:'在建', orderStatusOrdered:'订单', orderDelivered:'已交付',
-    exp:'⬇ 导出 CSV', piRegion:'地区', piCountry:'国家', piCity:'所在城市', piHydro:'水文', piClimate:'气候', piTransport:'交通', piEconomy:'经济', piImg:'典型图片', piEmpty:'点击地图上的港口标记，查看该港的地区 / 国家、所在城市、水文·气候·交通·经济概况与典型图片。', srcNote:'数据来源：CLIA 2025/2026 报告、各集团财报、IMO、CDC VSP、Marine Insight/Cruise Hive。船队已覆盖全品牌主要运营船舶；部分船员数/造价为估算，正式发布前请核对。实时数据 API 接入见文件顶部 API_CONFIG。'
+    exp:'⬇ 导出 CSV', piRegion:'地区', piCountry:'国家', piCity:'所在城市', piHydro:'水文', piClimate:'气候', piTransport:'交通', piEconomy:'经济', piImg:'典型图片', piEmpty:'点击地图上的港口标记，查看该港的地区 / 国家、所在城市、水文·气候·交通·经济概况与典型图片。', srcNote:'数据来源：CLIA 2025/2026 报告、各集团财报、IMO、CDC VSP、Marine Insight/Cruise Hive。船队已覆盖全品牌主要运营船舶；部分船员数/造价为估算，正式发布前请核对。实时数据 API 接入见文件顶部 API_CONFIG。',
+    newsT:'行业动态', newsS:'邮轮行业要闻、新闻与大事件——政策动向、新船首航、企业并购、市场数据等，持续整理中。', newsLead:'汇聚邮轮行业的关键动态：监管政策、新船交付、企业战略、市场研究与突发事件。',
+    voyagesT:'邮轮航次', voyagesS:'未来航次、票价与预订信息——按航线区域、母港、时长与船型检索，附官方预订入口（数据整理中）。',
+    travelT:'邮轮旅游', travelS:'邮轮旅游的常识、行前准备、实用贴士与游客分享——帮你从第一次登船到玩转海上假期。',
+    servicesT:'邮轮服务', servicesS:'船上的吃喝玩乐：餐饮、娱乐、休闲、健康与水上活动，一图看清邮轮上的度假体验。',
+    linksT:'友情链接', linksS:'邮轮行业相关的协会、组织与教育机构——权威数据源与学习入口（示例链接，待补充）。',
   },
   en:{
-    nav:['Overview','Cruise Brands','Fleet','Departments & Positions','Cruise Ports','Areas & Routes','Policy & Regulation','Trends'],
+    nav:['Overview','Cruise Brands','Fleet','Departments & Positions','Cruise Ports','Areas & Routes','Policy & Regulation','Trends','Industry News','Voyages','Cruise Travel','Onboard Services','Friendly Links'],
     overviewT:'Industry Overview (2024)', overviewS:'Source: CLIA State of the Cruise Industry 2025/2026 & company filings', overviewLead:'A cruise ship is a holiday town that floats — and moves. By day it is a self-contained resort of hotels, restaurants, theatres and pools; by night it slips its moorings and carries you, fast asleep, from one coastline to the next. The international cruise industry is no longer a byword for luxury alone: more than 300 ocean-going ships now carry tens of millions of passengers every year, weaving between Caribbean trade winds, Mediterranean sunsets and Nordic fjords, and forming a pillar of global tourism in its own right. On this page, a handful of numbers will show you the scale, the rhythm and the allure of the business.',
     histT:'Global Passengers by Year (1985–2025)', histS:'Pick a start year, window length and metric; the consecutive years of global ocean cruise passengers, YoY, fleet size and capacity display together.',
     histStartLbl:'Start year', histLenLbl:'Window', histMetricLbl:'Metric', histYearH:'Year', histPaxH:'Pax (M)', histYoyH:'YoY', histFleetH:'Fleet (ships)', histCapH:'Capacity (k berths)',
@@ -597,7 +757,12 @@ const I18N={
     paxAll:'All capacity', deckAll:'All decks',
     orderT:'On Order & Under Construction (Delivery Countdown)', orderS:'Major cruise lines’ planned deliveries 2026–2028; countdown computed live from today. Delivery dates are public planned estimates and may shift.',
     orderDeliverLbl:'Planned delivery', orderCountdownLbl:'To delivery', orderStatusBuilding:'Building', orderStatusOrdered:'Ordered', orderDelivered:'Delivered',
-    exp:'⬇ Export CSV', piRegion:'Region', piCountry:'Country', piCity:'City', piHydro:'Hydrography', piClimate:'Climate', piTransport:'Transport', piEconomy:'Economy', piImg:'Typical scene', piEmpty:'Click a port marker on the map to see its region / country, city, and hydrography·climate·transport·economy overview with a typical scene image.', srcNote:'Sources: CLIA 2025/2026, company filings, IMO, CDC VSP, Marine Insight/Cruise Hive. Fleet covers major operating vessels across all brands; some crew/cost figures are estimates—verify before publishing. Live API integration: see API_CONFIG at top of file.'
+    exp:'⬇ Export CSV', piRegion:'Region', piCountry:'Country', piCity:'City', piHydro:'Hydrography', piClimate:'Climate', piTransport:'Transport', piEconomy:'Economy', piImg:'Typical scene', piEmpty:'Click a port marker on the map to see its region / country, city, and hydrography·climate·transport·economy overview with a typical scene image.', srcNote:'Sources: CLIA 2025/2026, company filings, IMO, CDC VSP, Marine Insight/Cruise Hive. Fleet covers major operating vessels across all brands; some crew/cost figures are estimates—verify before publishing. Live API integration: see API_CONFIG at top of file.',
+    newsT:'Industry News', newsS:'Cruise industry headlines, news and major events — policy moves, newbuild debuts, M&A, market data. Curating…', newsLead:'Key developments across the cruise industry: regulation, newbuilds, corporate strategy, market research and breaking events.',
+    voyagesT:'Voyages', voyagesS:'Future sailings, fares and booking info — search by region, homeport, duration and ship type, with official booking links (curating).',
+    travelT:'Cruise Travel', travelS:'Cruise travel essentials, pre-trip preparation, practical tips and traveller stories — from first embarkation to mastering the sea holiday.',
+    servicesT:'Onboard Services', servicesS:'Dining, entertainment, leisure, wellness and water activities onboard — a map of the resort-at-sea experience.',
+    linksT:'Friendly Links', linksS:'Cruise-related associations, organizations and educational institutions — authoritative sources and learning portals (sample links, curating).',
   }
 };
 
@@ -647,17 +812,29 @@ const history = [
   {year:2023,pax:31.7,fleet:293,cap:640,capEst:true},{year:2024,pax:34.6,fleet:303,cap:677},{year:2025,pax:37.2,fleet:310,cap:695,capEst:true}
 ];
 const companies = [
-  {name:"嘉年华集团 Carnival Corporation & plc", nameEn:"Carnival Corporation & plc", hq:"美国迈阿密 / 英国伦敦（双上市 CCL/CUK）", hqEn:"Miami, USA / London, UK (dual-listed CCL/CUK)", type:"上市集团", revenue:"约 $24.1B", fleet:"约 90 艘", note:"全球最大邮轮集团，旗下 9 大品牌覆盖大众到奢华，并持中国合资公司 Adora（爱达邮轮）40% 股权。", noteEn:"World's largest cruise group; 9 brands from mass to luxury; 40% stake in Adora Cruises (China JV).", url:"https://www.carnivalcorp.com"},
-  {name:"皇家加勒比集团 Royal Caribbean Group", nameEn:"Royal Caribbean Group", hq:"美国迈阿密（RCL）", hqEn:"Miami, USA (RCL)", type:"上市集团", revenue:"约 $13.9B", fleet:"约 67 艘", note:"以创新巨轮著称（Icon 级世界最大邮轮），与 TUI 各持 50% 合资 TUI Cruises。", noteEn:"Known for mega-innovation (Icon-class largest ships); 50:50 JV TUI Cruises with TUI.", url:"https://www.royalcaribbeangroup.com"},
-  {name:"诺唯真邮轮控股 NCLH", nameEn:"Norwegian Cruise Line Holdings", hq:"美国迈阿密 / 百慕大（NCLH）", hqEn:"Miami, USA / Bermuda (NCLH)", type:"上市集团", revenue:"约 $9.12B", fleet:"约 29 艘", note:"三大品牌：Norwegian（自由式邮轮）、Oceania（高端）、Regent Seven Seas（奢华全包）。", noteEn:"Three brands: Norwegian (freestyle), Oceania (premium), Regent Seven Seas (all-inclusive luxury).", url:"https://www.nclhltd.com"},
-  {name:"MSC 邮轮 MSC Cruises", nameEn:"MSC Cruises", hq:"瑞士日内瓦（Aponte 家族私有）", hqEn:"Geneva, Switzerland (Aponte family, private)", type:"私有/家族", revenue:"约 $5.8B", fleet:"约 23 艘", note:"唯一大型非美资大众邮轮品牌，增长最快；旗下奢华子品牌 Explora Journeys。", noteEn:"Only large non-US mass-market brand; fastest-growing; luxury sub-brand Explora Journeys.", url:"https://www.msccruises.com"},
-  {name:"迪士尼邮轮 Disney Cruise Line", nameEn:"Disney Cruise Line", hq:"美国奥兰多（华特迪士尼公司）", hqEn:"Orlando, USA (The Walt Disney Company)", type:"独立品牌", revenue:"约 $2.3B", fleet:"5 艘（扩张中）", note:"独立运营，非大型邮轮集团，主打家庭与 IP 主题体验，新船陆续交付。", noteEn:"Independently operated; family & IP-themed experience; newbuilds underway.", url:"https://disneycruise.disney.go.com"},
-  {name:"维京邮轮 Viking Cruises", nameEn:"Viking Cruises", hq:"瑞士巴塞尔（TPG 私募，2024 美股上市）", hqEn:"Basel, Switzerland (TPG PE; listed 2024)", type:"独立品牌", revenue:"约 $1.7B", fleet:"约 9 艘（海洋）+ 河轮", note:"成人导向、全阳台舱、含岸上游的「目的地优先」定位，河轮规模庞大。", noteEn:"Adult-oriented, all-veranda, included-shorex 'destination-first'; large river fleet.", url:"https://www.vikingcruises.com"},
-  {name:"爱达邮轮 Adora Cruises", nameEn:"Adora Cruises", hq:"中国上海", hqEn:"Shanghai, China", type:"合资/央企", revenue:"未披露", fleet:"2 艘在役 + 1 艘在建", note:"中国首家中资大型邮轮品牌，由中船集团、中国旅游集团与嘉年华集团合资运营；首艘国产大型邮轮「爱达·魔都号」2024-01-01 在上海首航。", noteEn:"China's first large homegrown cruise brand; JV of CSSC, China Tourism Group & Carnival; maiden China-built 'Adora Magic City' sailed from Shanghai on 2024-01-01.", url:"https://www.adoracruises.com"},
-  {name:"招商维京游轮 China Merchants Viking Cruises", nameEn:"China Merchants Viking Cruises", hq:"中国深圳", hqEn:"Shenzhen, China", type:"合资", revenue:"未披露", fleet:"1 艘（招商伊敦号）", note:"招商局集团（招商蛇口）与维京游轮 2020 年合资设立，运营中国首艘悬挂五星红旗的豪华邮轮「招商伊敦号」（原维京太阳号）。", noteEn:"JV of China Merchants (CMG) & Viking (2020); operates 'Zhonghang Yidun'—China's first Five-Star-flag ocean cruise ship (ex-Viking Sun).", url:"https://www.cmviking.com"},
-  {name:"星旅远洋国际邮轮 Astro Ocean Cruises", nameEn:"Astro Ocean Cruises", hq:"中国厦门 / 香港", hqEn:"Xiamen / Hong Kong, China", type:"合资/国资", revenue:"未披露", fleet:"1 艘（鼓浪屿号）", note:"中国旅游集团与中远海运集团合资，运营中国首艘自主运营的国资豪华邮轮「鼓浪屿号」（原 Oriana 号），现以香港为母港。", noteEn:"JV of China Tourism Group & COSCO; operates 'Gulangyu'—China's first self-operated state-owned luxury cruise ship (ex-Oriana), homeported in Hong Kong.", url:"https://www.aocruise.com"},
-  {name:"渤海邮轮 Bohai Cruise", nameEn:"Bohai Cruise", hq:"中国烟台 / 香港", hqEn:"Yantai / Hong Kong, China", type:"上市/国资", revenue:"未披露", fleet:"1 艘（中华泰山号）", note:"渤海轮渡股份有限公司全资子公司，2014 年购入中国第一艘全资、自主经营、自主管理的豪华邮轮「中华泰山号」（悬挂巴拿马旗）。", noteEn:"Wholly-owned by Bohai Ferry; in 2014 acquired 'Chinese Taishan'—China's first wholly-owned, self-operated luxury cruise ship (Panama-flagged).", url:"https://www.bhferry.com"},
-  {name:"蓝梦国际邮轮 Blue Dream International", nameEn:"Blue Dream International", hq:"中国上海", hqEn:"Shanghai, China", type:"混合所有制", revenue:"未披露", fleet:"2 艘（蓝梦之星、蓝梦之歌）", note:"依托中国传统文化打造「国民邮轮」品牌，运营轻体量及中型邮轮，主推海上游、无目的地航线与访问港航线。", noteEn:"A 'national cruise' brand rooted in Chinese culture; operates small/mid-size ships for sea cruises, no-destination and visit-port routes.", url:"https://www.bdcruises.com"},
+  {name:"嘉年华集团 Carnival Corporation & plc", nameEn:"Carnival Corporation & plc", hq:"美国迈阿密 / 英国伦敦（双上市 CCL/CUK）", hqEn:"Miami, USA / London, UK (dual-listed CCL/CUK)", type:"上市集团", revenue:"约 $24.1B", fleet:"约 90 艘", founded:1972, region:"北美", logo:"https://www.google.com/s2/favicons?domain=carnival.com&sz=128", fleetKeys:["嘉年华集团"], note:"全球最大邮轮集团，旗下 9 大品牌覆盖大众到奢华，并持中国合资公司 Adora（爱达邮轮）40% 股权。", noteEn:"World's largest cruise group; 9 brands from mass to luxury; 40% stake in Adora Cruises (China JV).", url:"https://www.carnivalcorp.com"},
+  {name:"皇家加勒比集团 Royal Caribbean Group", nameEn:"Royal Caribbean Group", hq:"美国迈阿密（RCL）", hqEn:"Miami, USA (RCL)", type:"上市集团", revenue:"约 $13.9B", fleet:"约 67 艘", founded:1968, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Royal_Caribbean_logo_%282024%29.svg/330px-Royal_Caribbean_logo_%282024%29.svg.png", fleetKeys:["皇家加勒比集团"], note:"以创新巨轮著称（Icon 级世界最大邮轮），与 TUI 各持 50% 合资 TUI Cruises。", noteEn:"Known for mega-innovation (Icon-class largest ships); 50:50 JV TUI Cruises with TUI.", url:"https://www.royalcaribbeangroup.com"},
+  {name:"诺唯真邮轮控股 NCLH", nameEn:"Norwegian Cruise Line Holdings", hq:"美国迈阿密 / 百慕大（NCLH）", hqEn:"Miami, USA / Bermuda (NCLH)", type:"上市集团", revenue:"约 $9.12B", fleet:"约 29 艘", founded:1966, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Norwegian-Cruise-Line-Logo.svg/330px-Norwegian-Cruise-Line-Logo.svg.png", fleetKeys:["诺唯真邮轮控股"], note:"三大品牌：Norwegian（自由式邮轮）、Oceania（高端）、Regent Seven Seas（奢华全包）。", noteEn:"Three brands: Norwegian (freestyle), Oceania (premium), Regent Seven Seas (all-inclusive luxury).", url:"https://www.nclhltd.com"},
+  {name:"MSC 邮轮 MSC Cruises", nameEn:"MSC Cruises", hq:"瑞士日内瓦（Aponte 家族私有）", hqEn:"Geneva, Switzerland (Aponte family, private)", type:"私有/家族", revenue:"约 $5.8B", fleet:"约 23 艘", founded:1988, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/MSC_Cruises_Logo.png/330px-MSC_Cruises_Logo.png", fleetKeys:["MSC 邮轮","MSC 地中海邮轮"], note:"唯一大型非美资大众邮轮品牌，增长最快；旗下奢华子品牌 Explora Journeys。", noteEn:"Only large non-US mass-market brand; fastest-growing; luxury sub-brand Explora Journeys.", url:"https://www.msccruises.com"},
+  {name:"迪士尼邮轮 Disney Cruise Line", nameEn:"Disney Cruise Line", hq:"美国奥兰多（华特迪士尼公司）", hqEn:"Orlando, USA (The Walt Disney Company)", type:"独立品牌", revenue:"约 $2.3B", fleet:"5 艘（扩张中）", founded:1995, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Disney_Cruise_Line_Logo.webp/330px-Disney_Cruise_Line_Logo.webp.png", fleetKeys:["迪士尼邮轮"], note:"独立运营，非大型邮轮集团，主打家庭与 IP 主题体验，新船陆续交付。", noteEn:"Independently operated; family & IP-themed experience; newbuilds underway.", url:"https://disneycruise.disney.go.com"},
+  {name:"维京邮轮 Viking Cruises", nameEn:"Viking Cruises", hq:"瑞士巴塞尔（TPG 私募，2024 美股上市）", hqEn:"Basel, Switzerland (TPG PE; listed 2024)", type:"独立品牌", revenue:"约 $1.7B", fleet:"约 9 艘（海洋）+ 河轮", founded:1997, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Viking_River_Cruises_transparent_logo.png/330px-Viking_River_Cruises_transparent_logo.png", fleetKeys:["维京邮轮 Viking Ocean"], note:"成人导向、全阳台舱、含岸上游的「目的地优先」定位，河轮规模庞大。", noteEn:"Adult-oriented, all-veranda, included-shorex 'destination-first'; large river fleet.", url:"https://www.vikingcruises.com"},
+  {name:"爱达邮轮 Adora Cruises", nameEn:"Adora Cruises", hq:"中国上海", hqEn:"Shanghai, China", type:"合资/央企", revenue:"未披露", fleet:"2 艘在役 + 1 艘在建", founded:2018, region:"中国", logo:"https://upload.wikimedia.org/wikipedia/commons/1/13/Adora_Cruises_Logo.png", fleetKeys:["爱达邮轮 Adora"], note:"中国首家中资大型邮轮品牌，由中船集团、中国旅游集团与嘉年华集团合资运营；首艘国产大型邮轮「爱达·魔都号」2024-01-01 在上海首航。", noteEn:"China's first large homegrown cruise brand; JV of CSSC, China Tourism Group & Carnival; maiden China-built 'Adora Magic City' sailed from Shanghai on 2024-01-01.", url:"https://www.adoracruises.com"},
+  {name:"招商维京游轮 China Merchants Viking Cruises", nameEn:"China Merchants Viking Cruises", hq:"中国深圳", hqEn:"Shenzhen, China", type:"合资", revenue:"未披露", fleet:"1 艘（招商伊敦号）", founded:2020, region:"中国", logo:"https://www.google.com/s2/favicons?domain=cmviking.com&sz=128", fleetKeys:["招商维京游轮"], note:"招商局集团（招商蛇口）与维京游轮 2020 年合资设立，运营中国首艘悬挂五星红旗的豪华邮轮「招商伊敦号」（原维京太阳号）。", noteEn:"JV of China Merchants (CMG) & Viking (2020); operates 'Zhonghang Yidun'—China's first Five-Star-flag ocean cruise ship (ex-Viking Sun).", url:"https://www.cmviking.com"},
+  {name:"星旅远洋国际邮轮 Astro Ocean Cruises", nameEn:"Astro Ocean Cruises", hq:"中国厦门 / 香港", hqEn:"Xiamen / Hong Kong, China", type:"合资/国资", revenue:"未披露", fleet:"1 艘（鼓浪屿号）", founded:2018, region:"中国", logo:"https://www.google.com/s2/favicons?domain=aocruise.com&sz=128", fleetKeys:["星旅远洋 Astro Ocean"], note:"中国旅游集团与中远海运集团合资，运营中国首艘自主运营的国资豪华邮轮「鼓浪屿号」（原 Oriana 号），现以香港为母港。", noteEn:"JV of China Tourism Group & COSCO; operates 'Gulangyu'—China's first self-operated state-owned luxury cruise ship (ex-Oriana), homeported in Hong Kong.", url:"https://www.aocruise.com"},
+  {name:"渤海邮轮 Bohai Cruise", nameEn:"Bohai Cruise", hq:"中国烟台 / 香港", hqEn:"Yantai / Hong Kong, China", type:"上市/国资", revenue:"未披露", fleet:"1 艘（中华泰山号）", founded:2014, region:"中国", logo:"https://www.google.com/s2/favicons?domain=bhferry.com&sz=128", fleetKeys:["渤海邮轮 Bohai"], note:"渤海轮渡股份有限公司全资子公司，2014 年购入中国第一艘全资、自主经营、自主管理的豪华邮轮「中华泰山号」（悬挂巴拿马旗）。", noteEn:"Wholly-owned by Bohai Ferry; in 2014 acquired 'Chinese Taishan'—China's first wholly-owned, self-operated luxury cruise ship (Panama-flagged).", url:"https://www.bhferry.com"},
+  {name:"蓝梦国际邮轮 Blue Dream International", nameEn:"Blue Dream International", hq:"中国上海", hqEn:"Shanghai, China", type:"混合所有制", revenue:"未披露", fleet:"2 艘（蓝梦之星、蓝梦之歌）", founded:2016, region:"中国", logo:"https://www.google.com/s2/favicons?domain=bdcruises.com&sz=128", fleetKeys:["蓝梦国际 Blue Dream"], note:"依托中国传统文化打造「国民邮轮」品牌，运营轻体量及中型邮轮，主推海上游、无目的地航线与访问港航线。", noteEn:"A 'national cruise' brand rooted in Chinese culture; operates small/mid-size ships for sea cruises, no-destination and visit-port routes.", url:"https://www.bdcruises.com"},
+  {name:"公主邮轮 Princess Cruises", nameEn:"Princess Cruises", hq:"美国加州圣克拉丽塔（嘉年华旗下）", hqEn:"Santa Clarita, USA (Carnival)", type:"品牌（嘉年华旗下）", revenue:"未单独披露", fleet:"约 15 艘", founded:1965, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Princess_Cruises_Wordmark.svg/330px-Princess_Cruises_Wordmark.svg.png", fleetKeys:["公主邮轮 Princess"], note:"嘉年华集团旗下历史最悠久的 premium 品牌之一，以『海上婚礼』与环球航线闻名，Sphere 级新船引领高端大众。", noteEn:"One of Carnival's longest-running premium brands; known for weddings-at-sea and world cruises; Sphere-class leads the upscale tier.", url:"https://www.princess.com"},
+  {name:"歌诗达邮轮 Costa Cruises", nameEn:"Costa Cruises", hq:"意大利热那亚（嘉年华旗下）", hqEn:"Genoa, Italy (Carnival)", type:"品牌（嘉年华旗下）", revenue:"未单独披露", fleet:"约 9 艘", founded:1948, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/f/fc/Costa-logo-2021.svg", fleetKeys:["歌诗达邮轮 Costa"], note:"欧洲历史最悠久的邮轮品牌之一，现属嘉年华集团，主打意式风情大众度假，曾长期布局中国市场。", noteEn:"One of Europe's oldest cruise brands; now under Carnival; Italian-style mass vacation, once a major China player.", url:"https://www.costacruises.com"},
+  {name:"阿依达邮轮 AIDA Cruises", nameEn:"AIDA Cruises", hq:"德国罗斯托克（嘉年华旗下）", hqEn:"Rostock, Germany (Carnival)", type:"品牌（嘉年华旗下）", revenue:"未单独披露", fleet:"约 11 艘", founded:1996, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/f/fd/AIDA_Cruises_logo.svg", fleetKeys:["AIDA Cruises"], note:"德国市场领导品牌，俱乐部式轻松氛围与德式服务，隶属嘉年华集团。", noteEn:"Germany's market leader; club-style casual cruising under Carnival; German-language service.", url:"https://www.aida.de"},
+  {name:"荷美邮轮 Holland America Line", nameEn:"Holland America Line", hq:"美国西雅图（嘉年华旗下）", hqEn:"Seattle, USA (Carnival)", type:"品牌（嘉年华旗下）", revenue:"未单独披露", fleet:"约 11 艘", founded:1873, region:"北美", logo:"https://www.google.com/s2/favicons?domain=hollandamerica.com&sz=128", fleetKeys:["荷美邮轮 Holland America"], note:"创立于 1873 年的北美老牌远洋客运品牌，现属嘉年华，定位 premium 与阿拉斯加航线强势。", noteEn:"Founded 1873 as a transatlantic line; now Carnival's premium brand strong in Alaska.", url:"https://www.hollandamerica.com"},
+  {name:"冠达邮轮 Cunard", nameEn:"Cunard", hq:"英国南安普敦（嘉年华旗下）", hqEn:"Southampton, UK (Carnival)", type:"品牌（嘉年华旗下）", revenue:"未单独披露", fleet:"4 艘", founded:1840, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/7/72/Cunard_logo_in_red_Microgramma_typeface.png", fleetKeys:["冠达邮轮 Cunard"], note:"1840 年创立的英国远洋传奇，运营玛丽皇后二号等跨大西洋班轮，兼具历史与奢华。", noteEn:"British ocean-liner legend founded 1840; operates Queen Mary 2 on the transatlantic run.", url:"https://www.cunard.com"},
+  {name:"精致邮轮 Celebrity Cruises", nameEn:"Celebrity Cruises", hq:"美国迈阿密（皇家加勒比旗下）", hqEn:"Miami, USA (Royal Caribbean)", type:"品牌（RCG 旗下）", revenue:"未单独披露", fleet:"约 14 艘", founded:1988, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/e/ec/Celebrity-Cruises-Logo.svg", fleetKeys:["名人邮轮 Celebrity","名人游轮 Celebrity"], note:"皇家加勒比集团旗下 premium 品牌，以现代设计、高空玻璃滑梯与精致餐饮著称。", noteEn:"Royal Caribbean's premium brand; modern design, glass cantilevered slides, refined dining.", url:"https://www.celebritycruises.com"},
+  {name:"银海邮轮 Silversea Cruises", nameEn:"Silversea Cruises", hq:"摩纳哥（皇家加勒比旗下·奢华）", hqEn:"Monaco (Royal Caribbean, luxury)", type:"品牌（RCG 旗下·奢华）", revenue:"未单独披露", fleet:"约 12 艘", founded:1994, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Silversea.png/330px-Silversea.png", fleetKeys:["银海邮轮 Silversea"], note:"皇家加勒比集团旗下全包奢华品牌，小型船舶、管家服务与极地远征兼备。", noteEn:"All-inclusive luxury under Royal Caribbean; small ships, butler service, polar expeditions.", url:"https://www.silversea.com"},
+  {name:"途易邮轮 TUI Cruises", nameEn:"TUI Cruises", hq:"德国汉堡（皇家加勒比与 TUI 各 50% 合资）", hqEn:"Hamburg, Germany (RCG–TUI JV)", type:"合资", revenue:"未单独披露", fleet:"约 8 艘", founded:2009, region:"欧洲", logo:"https://upload.wikimedia.org/wikipedia/commons/a/ab/TUI_Cruises_logo.svg", fleetKeys:["TUI Cruises","TUI 邮轮 TUI Cruises"], note:"RCG 与旅游巨头 TUI 的德系合资品牌，主打印度洋/加勒比高端德语度假。", noteEn:"German JV of RCG and TUI; upscale German-market vacation cruising.", url:"https://www.tuicruises.com"},
+  {name:"世邦邮轮 Seabourn", nameEn:"Seabourn", hq:"美国西雅图（嘉年华旗下·奢华）", hqEn:"Seattle, USA (Carnival, luxury)", type:"品牌（嘉年华旗下·奢华）", revenue:"未单独披露", fleet:"约 6 艘", founded:1986, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Seabourn_Cruise_Line_Logo.png/330px-Seabourn_Cruise_Line_Logo.png", fleetKeys:["世邦邮轮 Seabourn"], note:"嘉年华旗下全包超奢华小型船品牌，极致服务与探险航线（含极地）。", noteEn:"Carnival's all-inclusive ultra-luxury small-ship brand; polar expedition sailings.", url:"https://www.seabourn.com"},
+  {name:"大洋邮轮 Oceania Cruises", nameEn:"Oceania Cruises", hq:"美国迈阿密（NCLH 旗下·高端）", hqEn:"Miami, USA (NCLH, upper-premium)", type:"品牌（NCLH 旗下·高端）", revenue:"未单独披露", fleet:"约 8 艘", founded:2002, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/8/83/Oceania_cruises_logo.svg", fleetKeys:["Oceania Cruises","大洋游轮 Oceania"], note:"NCLH 旗下『美食与目的地』导向的高端品牌，船型适中、餐饮由名厨打造。", noteEn:"NCLH's 'food-and-destination' upper-premium brand; mid-size ships, chef-curated dining.", url:"https://www.oceaniacruises.com"},
+  {name:"丽晶七海 Regent Seven Seas Cruises", nameEn:"Regent Seven Seas Cruises", hq:"美国迈阿密（NCLH 旗下·奢华）", hqEn:"Miami, USA (NCLH, luxury)", type:"品牌（NCLH 旗下·奢华）", revenue:"未单独披露", fleet:"约 6 艘", founded:1992, region:"北美", logo:"https://www.google.com/s2/favicons?domain=rssc.com&sz=128", fleetKeys:["Regent Seven Seas","丽晶七海 Regent"], note:"NCLH 旗下全包奢华品牌，含商务舱式套舱与岸上游全包，被称为『六星』。", noteEn:"NCLH's all-inclusive 'six-star' luxury; suite-only, shore excursions included.", url:"https://www.rssc.com"},
+  {name:"水晶邮轮 Crystal Cruises", nameEn:"Crystal Cruises", hq:"美国迈阿密（A&K Travel 旗下·奢华）", hqEn:"Miami, USA (A&K Travel, luxury)", type:"品牌（奢华）", revenue:"未单独披露", fleet:"约 2 艘（重建中）", founded:1988, region:"北美", logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Crystal_Cruises_Logo.png/330px-Crystal_Cruises_Logo.png", fleetKeys:["水晶邮轮 Crystal"], note:"曾为顶级奢华品牌，2022 破产后由 A&K Travel 收购重建，2023 起逐步复航。", noteEn:"Former top-tier luxury brand; acquired by A&K Travel after 2022 bankruptcy, relaunching since 2023.", url:"https://www.crystalcruises.com"},
 ];
 const ships = [
   {name:"Icon of the Seas", brand:"皇家加勒比国际 Royal Caribbean", company:"皇家加勒比集团", cls:"Icon 级", gt:"248,663–250,800", len:"365 m", decks:20, paxD:5610, paxM:7600, crew:2350, year:2024, builder:"Meyer Turku（芬兰）", prop:"LNG", cost:"€1.86B", note:"现役世界最大邮轮，8 大主题社区，7 个泳池、6 条滑道。"},
@@ -902,8 +1079,10 @@ const ships = [
   {name:"世纪远航 Century Voyage", brand:"世纪游轮 Century", company:"世纪游轮", cls:"长江三峡", gt:"15,000", len:"149.9 m", decks:7, paxD:650, paxM:650, crew:180, year:2024, builder:"重庆（冠达世纪）", prop:"电力混合", cost:"—", kind:"river", flag:"中国（内河）", note:"世纪「荣耀级 Pro」顶配豪华游轮，2024-09 首航；电力推进、绿色智能，获中国船级社绿色船舶与智能能效双认证。"},
   {name:"世纪绿洲 Century Oasis", brand:"世纪游轮 Century", company:"世纪游轮", cls:"长江三峡", gt:"15,000", len:"149.98 m", decks:7, paxD:650, paxM:650, crew:180, year:2023, builder:"重庆（冠达世纪）", prop:"电力混合", cost:"—", kind:"river", flag:"中国（内河）", note:"世纪「荣耀级」绿色智能游轮，2023-04 首航，长江新一代电力推进代表船型。"},
   {name:"总统八号 President No.8", brand:"总统邮轮 President", company:"总统邮轮", cls:"长江三峡", gt:"17,000", len:"146.8 m", decks:6, paxD:460, paxM:560, crew:180, year:2013, builder:"重庆（总统邮轮）", prop:"常规", cost:"—", kind:"river", flag:"中国（内河）", note:"总统系列旗舰，万吨级超五星级；拥有长江游轮最大的室内恒温游泳池与顶层观景厅。"},
+  {name:"长江行·揽月 Yangtze Journey Lanyue", brand:"长江行 Yangtze Journey", company:"长江行（三峡旅游集团）", cls:"长江省际度假游轮", gt:"17,000", len:"149.9 m", decks:7, paxD:650, paxM:650, crew:"—", year:2026, builder:"宜昌鑫汇船舶修造（枝江鑫汇船厂）", prop:"增程式混合动力", cost:"约 ¥3亿", kind:"river", flag:"中国（内河）", note:"湖北三峡旅游集团（原宜昌交运集团，深交所 002627）旗下「长江行」系列首艘省际度假游轮。2025-09-12 吉水，2026-04-10 宜昌亮相、04-11 宜昌首航重庆、04-18 重庆启航正式运营。燃油+动力电池增程式混动，续航约 1500 km，较同尺寸游轮节能 20%+；长江首艘搭载华为鸿蒙智能舱室系统的游轮（语音控制灯光/窗帘/空调、NFC 与人脸识别开门、全船高速 Wi-Fi），获金钥匙国际联盟授牌。宜昌—重庆渝宜航线：上水 5 天 4 晚、下水 4 天 3 晚，日间过瞿塘峡/巫峡/西陵峡及葛洲坝船闸、三峡大坝升船机，一价全含。"},
+  {name:"长江行·极光 Yangtze Journey Aurora", brand:"长江行 Yangtze Journey", company:"长江行（三峡旅游集团）", cls:"长江省际度假游轮", gt:"17,000", len:"149.9 m", decks:7, paxD:650, paxM:650, crew:"—", year:2026, builder:"宜昌鑫汇船舶修造（枝江鑫汇船厂）", prop:"增程式混合动力", cost:"—", kind:"river", flag:"中国（内河）", note:"「长江行·揽月」姊妹旗舰，三峡旅游集团第 2 艘高端省际度假游轮，2026-08-05 宜昌首航，正式投入宜昌—重庆三峡经典航线。总吨约 17,000、7 层甲板、近 2 万㎡ 活动空间、259 间客房；搭载 2580 kWh 磷酸铁锂动力电池与增程式混动系统，综合续航 1500 km，直流变频空调+二次能源利用技术节能 20%；配华为鸿蒙智家、亲子乐园、VR 体验区与主打造船沉浸式剧游。湖北省唯一入选交通运输部绿色低碳交通强国专项试点项目的核心船舶，与「长江三峡1」纯电动船、「和悦」「和谐」新能源混动船等形成宜昌绿色智能船队矩阵。"},
 ];
-  /* 船舱 / 餐饮 / 泳池 / 设施 扩展数据：已联网核实 8 艘旗舰 + 皇家加勒比 16 艘 + 嘉年华 19 艘 + 公主 18 艘 + 荷美 8 艘 + 世邦 7 艘 + AIDA 10 艘 + 歌诗达 13 艘 + P&O 8 艘 + 冠达 4 艘 + 诺唯真 18 艘 + Oceania 5 艘 + 丽晶七海 5 艘 + 名人 13 艘 + 银海 8 艘 + TUI 8 艘 + 赫伯罗特 4 艘 + MSC 17 艘 + 迪士尼 6 艘 + 维京 12 艘 + 维珍 4 艘 + 庞洛 5 艘 + Scenic 2 艘 + 海达路德 2 艘 + 林德布拉德 2 艘 + 水晶 1 艘 + 爱达 2 艘 + 招商维京 1 艘 + 星旅远洋 1 艘 + 渤海 1 艘 + 蓝梦 2 艘 + 世纪 4 艘 + 长江黄金 1 艘 + 美维 1 艘 + 总统 2 艘 + 华夏神女 1 艘 + 长江探索 1 艘（World Europa 已含于上文 172 核实数内；共 240 艘）真实数据；
+  /* 船舱 / 餐饮 / 泳池 / 设施 扩展数据：已联网核实 8 艘旗舰 + 皇家加勒比 16 艘 + 嘉年华 19 艘 + 公主 18 艘 + 荷美 8 艘 + 世邦 7 艘 + AIDA 10 艘 + 歌诗达 13 艘 + P&O 8 艘 + 冠达 4 艘 + 诺唯真 18 艘 + Oceania 5 艘 + 丽晶七海 5 艘 + 名人 13 艘 + 银海 8 艘 + TUI 8 艘 + 赫伯罗特 4 艘 + MSC 17 艘 + 迪士尼 6 艘 + 维京 12 艘 + 维珍 4 艘 + 庞洛 5 艘 + Scenic 2 艘 + 海达路德 2 艘 + 林德布拉德 2 艘 + 水晶 1 艘 + 爱达 2 艘 + 招商维京 1 艘 + 星旅远洋 1 艘 + 渤海 1 艘 + 蓝梦 2 艘 + 世纪 4 艘 + 长江黄金 1 艘 + 美维 1 艘 + 总统 2 艘 + 华夏神女 1 艘 + 长江探索 1 艘 + 长江行 2 艘（World Europa 已含于上文 172 核实数内；共 242 艘）真实数据；
    其余船舶统一标记为「待核实」，避免编造估算值。如需补全，向 SHIP_EXTRA 增加条目即可。 */
 const SHIP_EXTRA = {
   "Icon of the Seas": {cabins:2805, cabinsDetail:"含 6 类主题套房（终极家庭联排套房等）", restaurants:40, pools:7, features:["8 大主题社区","Category 6 水上乐园（6 条滑道）","Royal Bay 最大泳池","AquaDome 玻璃穹顶秀场","FlowRider 冲浪模拟器","Crown's Edge 高空滑索","终极家庭联排套房 Ultimate Family Townhouse","Suite Neighborhood 套房社区"]},
@@ -1157,7 +1336,9 @@ const SHIP_EXTRA = {
   "总统七号 President No.7": {cabins:230, restaurants:2, pools:1, features:["总统七号（2013，总统系列姊妹船，17,000 吨）","230 间客房（最高载客 580，2024 翻新）","2 处餐饮（双层镂空主餐厅 + 自助/VIP）","1 个室内恒温游泳池（长江游轮最大）","顶层全角度视野综合观景厅 + 超大阳光甲板","万吨级超五星级 · 团队接待经验丰富","重庆—武汉等长短线，含每日三餐自助"]},
   "总统八号 President No.8": {cabins:230, restaurants:2, pools:1, features:["总统八号（2013，总统系列旗舰，17,000 吨）","230 间客房（最高载客 560，姊妹船总统七号）","2 处餐饮（双层镂空主餐厅 + 自助/VIP）","1 个室内恒温游泳池（长江游轮最大）","顶层全角度视野综合观景厅 + 超大阳光甲板","万吨级超五星级 · 欧式装修大气","剧院/KTV/棋牌/SPA 配套齐全"]},
   "华夏神女3 China Goddess 3": {cabins:319, restaurants:2, pools:0, features:["华夏神女3（2021，华夏神女系列主题文化游轮，15,000 吨）","319 间客房（最高载客 600，电力推进）","2 处餐饮（主餐厅 + 自助，含主题美食）","无泳池（超大儿童乐园 + 顶层观景甲板）","长江国潮文化体验：汉服/非遗互动","2021 首航，主打文化与亲子轻奢","重庆—宜昌三峡航线"]},
-  "长江探索号 Yangtze Explorer": {cabins:74, restaurants:2, pools:1, features:["长江探索号（2025 全新换代，长江唯一全套房奢华游轮，7,389 吨）","74 间全观景套房（最高载客 148，最小 31㎡）","2 处餐饮（主餐厅 + 特色餐厅，一价全包）","1 个室内恒温泳池 + 雪茄吧 + 图书馆","近 1:1 客服比 · 管家贴身服务","可原船直过三峡升船机 + 独家秘境码头","长江顶配奢游，2025-05 全新首航"]}
+  "长江探索号 Yangtze Explorer": {cabins:74, restaurants:2, pools:1, features:["长江探索号（2025 全新换代，长江唯一全套房奢华游轮，7,389 吨）","74 间全观景套房（最高载客 148，最小 31㎡）","2 处餐饮（主餐厅 + 特色餐厅，一价全包）","1 个室内恒温泳池 + 雪茄吧 + 图书馆","近 1:1 客服比 · 管家贴身服务","可原船直过三峡升船机 + 独家秘境码头","长江顶配奢游，2025-05 全新首航"]},
+  "长江行·揽月 Yangtze Journey Lanyue": {cabins:259, cabinsDetail:"豪华标准间 28㎡ 起，全房型独立观景阳台；含行政/主题/总统套房", restaurants:3, pools:0, features:["长江行系列首艘省际度假游轮（2026，17,000 吨）","259 间客房、7 层甲板、近 2 万㎡ 空间，最大载客 650","3 处餐饮（主餐厅 + 自助餐厅 + 酒吧，融合本地与国际风味）","无泳池（-1 层长江行剧院 + KTV、1 层 SPA 中心、健身房、5 层行政酒廊）","燃油+动力电池增程式混动，续航 1500 km，节能 20%+","长江首艘华为鸿蒙智能舱室：语音控灯光/窗帘/空调、NFC+人脸识别开门","金钥匙国际联盟授牌；一价全含、全船高速 Wi-Fi、宜渝码头接送"]},
+  "长江行·极光 Yangtze Journey Aurora": {cabins:259, cabinsDetail:"全房型独立观景阳台，基础房型 28㎡ 起；鸿蒙智能客房", restaurants:4, pools:0, features:["揽月姊妹旗舰、集团第 2 艘省际度假游轮（2026-08 首航，17,000 吨）","259 间客房、7 层甲板、近 2 万㎡ 空间，最大载客 650","多国风味餐饮：三楼特色餐吧（日料/韩式烤肉/东南亚菜）、四楼清真丝路餐厅","无泳池（超大观景甲板、亲子乐园、VR 体验区、健身房、酒吧）","2580 kWh 磷酸铁锂电池 + 增程式混动，续航 1500 km，节能 20%","「登船即入戏」沉浸式三峡剧游，将三峡文脉融入航程","湖北唯一入选交通运输部绿色低碳交通强国专项试点核心船舶"]}
 };
 ships.forEach(s=>{ const e=SHIP_EXTRA[s.name]; if(e){ Object.assign(s,e); } else { s.cabins="待核实"; s.restaurants="待核实"; s.pools="待核实"; s.features=[]; } });
 const orders = [
@@ -2237,20 +2418,40 @@ const coGrid=document.getElementById('coGrid');
 function getFilteredCos(){
   const q=(document.getElementById('coSearch').value||'').toLowerCase();
   const t=document.getElementById('coType').value;
-  return companies.filter(c=>(!t||c.type===t)&&(!q||(c.name+c.note).toLowerCase().includes(q)));
+  const r=document.getElementById('coRegion').value;
+  const d=document.getElementById('coDecade').value;
+  return companies.filter(c=>
+    (!t||c.type===t) &&
+    (!r||c.region===r) &&
+    (!d||decadeMatch(c.founded,d)) &&
+    (!q||(c.name+c.nameEn+c.note).toLowerCase().includes(q))
+  );
+}
+function decadeMatch(y,d){
+  y=Number(y)||0;
+  if(d==='2020') return y>=2020;
+  if(d==='2010') return y>=2010&&y<=2019;
+  if(d==='2000') return y>=2000&&y<=2009;
+  if(d==='1990') return y>=1990&&y<=1999;
+  if(d==='1980') return y>=1980&&y<=1989;
+  if(d==='before') return y<1980;
+  return true;
 }
 function renderCompanies(){
   const list=getFilteredCos();
   document.getElementById('coCount').textContent=(lang==='en'?'Total ':'共 ')+list.length+(lang==='en'?' entries':' 个集团/品牌');
-  coGrid.innerHTML=list.map(c=>`<div class="card"><h3>${lang==='en'?c.nameEn:c.name}</h3>
+  coGrid.innerHTML=list.map(c=>`<div class="card co-card"><div class="co-logo"><span class="co-init">${(c.nameEn||c.name).charAt(0)}</span>${c.logo?`<img src="${c.logo}" alt="${c.nameEn}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:''}</div>
+    <div class="co-body"><h3>${lang==='en'?c.nameEn:c.name}</h3>
     <span class="tag ${c.type==='上市集团'?'':'amber'}">${c.type}</span>
     <div class="kv"><b>${lang==='en'?'HQ':'总部'}：</b>${lang==='en'?c.hqEn:c.hq}</div>
+    <div class="kv"><b>${lang==='en'?'Founded':'成立'}：</b>${c.founded||'—'}</div>
     <div class="kv"><b>${lang==='en'?'Revenue(2024)':'营收(2024)'}：</b>${c.revenue}</div>
     <div class="kv"><b>${lang==='en'?'Fleet':'船队'}：</b>${c.fleet}</div>
     <div class="kv">${lang==='en'?c.noteEn:c.note}</div>
-    <div class="kv co-url"><b>${I18N[lang].coUrl}：</b><a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.url.replace(/^https?:\/\//,'')}</a></div></div>`).join('') || '<div class="empty">'+T('empty')+'</div>';
+    <div class="kv co-url"><b>${I18N[lang].coUrl}：</b><a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.url.replace(/^https?:\/\//,'')}</a></div>
+    <div class="co-actions"><button class="co-fleet-btn" onclick="gotoFleet(${companies.indexOf(c)})">${lang==='en'?'View fleet':'查看船队'} →</button></div></div></div>`).join('') || '<div class="empty">'+T('empty')+'</div>';
 }
-['coSearch','coType'].forEach(id=>document.getElementById(id).addEventListener('input',renderCompanies));
+['coSearch','coType','coRegion','coDecade'].forEach(id=>document.getElementById(id).addEventListener('input',renderCompanies));
 document.getElementById('expCos').addEventListener('click',()=>{
   const list=getFilteredCos();
   const headers= lang==='en'?["Company","HQ","Type","Revenue(2024)","Fleet","Note","Website"]
@@ -2267,6 +2468,7 @@ const _coUniq=[...new Set(ships.map(s=>s.company))];
 const _isEN=s=>/^[A-Za-z]/.test(s);
 const _PINYIN={
   '爱达邮轮':'aidayoulun','渤海邮轮':'bohaiyoulun','长江黄金':'changjianghuangjin','长江探索':'changjiangtansuo',
+  '长江行（三峡旅游集团）':'changjiangxingsanxiakong',
   '迪士尼邮轮':'disiniyoulun','海达路德 Hurtigruten':'haidalude','华夏神女':'huaxiashennv',
   '皇家加勒比集团':'huangjiajialeijituan','皇家加勒比集团(合资)':'huangjiajialeijituanhezi','嘉年华集团':'jianianhuajituan',
   '蓝梦国际邮轮':'lanmengguojiyoulun','林德布拉德 Lindblad':'lindebulade','美维邮轮':'meiweiyoulun',
@@ -2289,6 +2491,7 @@ const shipGrid=document.getElementById('shipGrid');
 function propPill(p){
   if(p==='LNG')return '<span class="pill lng">LNG 单一燃料</span>';
   if(p==='双燃料')return '<span class="pill dual">LNG 双燃料</span>';
+  if(p && (p.indexOf('混合')>=0 || p.indexOf('混动')>=0 || p.indexOf('电动')>=0))return '<span class="pill hybrid">'+p+'</span>';
   return '<span class="pill conv">常规燃油</span>';
 }
 function parseGT(gt){
@@ -2340,6 +2543,7 @@ function flagOf(s){
 const shipFlag=document.getElementById('shipFlag');
 [...new Set(ships.map(s=>flagOf(s)))].sort().forEach(f=>{
   const o=document.createElement('option');o.value=f;o.textContent=f;shipFlag.appendChild(o);});
+let fleetKeys=[]; let fleetName='';
 function getFilteredShips(){
   const q=(document.getElementById('shipSearch').value||'').toLowerCase();
   const p=document.getElementById('shipProp').value;
@@ -2362,7 +2566,8 @@ function getFilteredShips(){
     &&(!pb||paxBucket(s.paxM)===pb)
     &&(!db||deckBucket(s.decks)===db)
     &&(!kb||(s.kind||'ocean')===kb)
-    &&(!fb||flagOf(s)===fb));
+    &&(!fb||flagOf(s)===fb)
+    &&(!fleetKeys.length||fleetKeys.some(k=>s.brand===k||s.company===k)));
 }
 function shipCabinHTML(s){
   if(s.cabins==='待核实'||s.cabins==null) return '<span class="pend">待核实</span>';
@@ -2380,7 +2585,7 @@ function renderShips(){
   const hf=document.getElementById('shipFacHint');
   if(hf) hf.textContent = lang==='en'
     ? 'Cabins / dining / pools / special facilities: 8 flagship ships verified online (real data); the rest are marked “to be verified” and will be completed in batches.'
-    : '舱房 / 餐厅 / 泳池 / 特别设施：已联网核实 240 艘（8 旗舰 + 皇家加勒比 16 艘 + 嘉年华 19 艘 + 公主 18 艘 + 荷美 8 艘 + 世邦 7 艘 + AIDA 10 艘 + 歌诗达 13 艘 + P&O 8 艘 + 冠达 4 艘 + 诺唯真 18 艘 + Oceania 5 艘 + 丽晶七海 5 艘 + 名人 13 艘 + 银海 8 艘 + TUI 8 艘 + 赫伯罗特 4 艘 + MSC 17 艘 + 迪士尼 6 艘 + 维京 12 艘 + 维珍 4 艘 + 庞洛 5 艘 + Scenic 2 艘 + 海达路德 2 艘 + 林德布拉德 2 艘 + 水晶 1 艘 + 爱达 2 艘 + 招商维京 1 艘 + 星旅远洋 1 艘 + 渤海 1 艘 + 蓝梦 2 艘 + 世纪 4 艘 + 长江黄金 1 艘 + 美维 1 艘 + 总统 2 艘 + 华夏神女 1 艘 + 长江探索 1 艘（World Europa 已含于前文 172 核实数），真实数据），全部 240 艘均已核实，无「待核实」。';
+    : '舱房 / 餐厅 / 泳池 / 特别设施：已联网核实 242 艘（8 旗舰 + 皇家加勒比 16 艘 + 嘉年华 19 艘 + 公主 18 艘 + 荷美 8 艘 + 世邦 7 艘 + AIDA 10 艘 + 歌诗达 13 艘 + P&O 8 艘 + 冠达 4 艘 + 诺唯真 18 艘 + Oceania 5 艘 + 丽晶七海 5 艘 + 名人 13 艘 + 银海 8 艘 + TUI 8 艘 + 赫伯罗特 4 艘 + MSC 17 艘 + 迪士尼 6 艘 + 维京 12 艘 + 维珍 4 艘 + 庞洛 5 艘 + Scenic 2 艘 + 海达路德 2 艘 + 林德布拉德 2 艘 + 水晶 1 艘 + 爱达 2 艘 + 招商维京 1 艘 + 星旅远洋 1 艘 + 渤海 1 艘 + 蓝梦 2 艘 + 世纪 4 艘 + 长江黄金 1 艘 + 美维 1 艘 + 总统 2 艘 + 华夏神女 1 艘 + 长江探索 1 艘 + 长江行 2 艘（World Europa 已含于前文 172 核实数），真实数据），全部 242 艘均已核实，无「待核实」。';
   const list=getFilteredShips();
   document.getElementById('shipCount').textContent=(lang==='en'?'Total ':'共 ')+list.length+(lang==='en'?' ships':' 艘');
   shipGrid.innerHTML=list.map(s=>{
@@ -2408,6 +2613,23 @@ function renderShips(){
 }
 ['shipSearch','shipProp','shipCo','shipBuilder','shipClass','shipYear','shipGt','shipPax','shipDecks','shipKind','shipFlag'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ renderShips(); renderOrders(); }));
 ['regSearch','regCat','regJur'].forEach(id=>document.getElementById(id).addEventListener('input',renderRegs));
+function gotoFleet(idx){
+  const co=companies[idx];
+  fleetKeys = co?co.fleetKeys:[];
+  fleetName = co?co.name.split(/\s+/)[0]:'';
+  const ss=document.getElementById('shipSearch'); if(ss) ss.value='';
+  ['shipProp','shipCo','shipBuilder','shipClass','shipYear','shipGt','shipPax','shipDecks','shipKind','shipFlag'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  showView('ships');
+  renderShips(); renderOrders();
+  updateFleetBanner();
+}
+function updateFleetBanner(){
+  const b=document.getElementById('fleetBanner'); if(!b) return;
+  if(fleetKeys.length){
+    b.style.display='';
+    b.innerHTML='<span class="fb-label">'+(lang==='en'?'Fleet filter':'正在查看船队')+'：<b>'+fleetName+'</b></span> <button class="fb-clear" onclick="gotoFleet(-1)">'+(lang==='en'?'Clear':'清除')+'</button>';
+  } else { b.style.display='none'; b.innerHTML=''; }
+}
 document.getElementById('expShips').addEventListener('click',()=>{
   const list=getFilteredShips();
   const headers= lang==='en'
@@ -2476,6 +2698,7 @@ function renderOrders(){
     &&(!pb||paxBucket(parsePaxM(o.pax))===pb)
     &&(!kb||'ocean'===kb)
     &&(yd===''||yd==='order')
+    &&(!fleetKeys.length||fleetKeys.some(k=>o.brand===k||o.company===k))
   );
   if(!matched.length){ grid.innerHTML='<div class="empty">'+(lang==='en'?'None':'无')+'</div>'; return; }
   // 按公司分组（保持出现顺序）
@@ -2752,6 +2975,129 @@ function renderTrends(){
 }
 renderTrends();
 
+/* ================= 5 个新增板块（#137 骨架，数据占位待 #138 充实） ================= */
+const NEWS=[
+  {date:'2026-04', cat:'要闻', catEn:'Headlines', title:'CLIA 发布《2026 年邮轮业态势》：2025 年全球客流量 3720 万创历史新高', titleEn:'CLIA 2026 State of the Cruise Industry: 37.2M passengers in 2025, a record', summary:'国际邮轮协会（CLIA）2026 年 4 月报告显示，2025 年全球邮轮客流量达 3720 万人次、创历史新高，近 90% 旅客表示愿再次乘坐。2026 年 CLIA 成员远洋邮轮将达 325 艘、约 69 万床位；行业承诺 2050 年净零排放。2026 年预计全球客流 3830 万人次。', summaryEn:'CLIA released its April 2026 report: 37.2M global passengers in 2025 (record high), with nearly 90% intending to cruise again. In 2026, 325 CLIA-member ocean ships serve ~690k lower berths; the industry commits to net-zero by 2050. 2026 forecast: 38.3M passengers.', src:'CLIA / PRNewswire', srcEn:'CLIA / PRNewswire', url:'https://www.prnewswire.com/news-releases/cruise-industry-sees-strong-demand-as-global-impact-expands-and-investments-in-efficiency-and-future-fuels-continue-302743243.html', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg/640px-Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg', video:''},
+  {date:'2025-11', cat:'新闻', catEn:'News', title:'中国邮轮市场强劲复苏：2025 年前 9 月接待国际邮轮旅客 204.7 万人次，同比 +28%', titleEn:'China cruise market rebounds: 2.047M intl passengers Jan-Sep 2025, +28% YoY', summary:'据中国交通运输协会邮轮游艇分会（CCYIA）统计，2025 年 1–9 月全国接待国际邮轮旅客 204.7 万人次（同比 +28%），母港旅客 198.5 万人次（+33%）；首艘国产大型邮轮“爱达·魔都号”自 2024 年首航至 2025 年 9 月接待超 110 万人次。第十八届中国邮轮产业发展大会（CCS18）于 2025 年 11 月在广州南沙召开。', summaryEn:'Per CCYIA, Jan-Sep 2025 China welcomed 2.047M intl cruise passengers (+28% YoY), homeport 1.985M (+33%). Adora Magic City carried 1.1M+ since its Jan 2024 debut. The 18th China Cruise Industry Conference (CCS18) was held in Guangzhou Nansha, Nov 2025.', src:'CCYIA / 中国邮轮网', srcEn:'CCYIA', url:'https://www.cctaw.cn/xiehui/xiehui/2025-11-10/14343.html', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/ADORA_MAGIC_CITY_at_kochi_port.jpg/640px-ADORA_MAGIC_CITY_at_kochi_port.jpg', video:''},
+  {date:'2026-07', cat:'大事件', catEn:'Events', title:'新船密集交付：皇家加勒比 Legend of the Seas、迪士尼 Adventure 等旗舰相继登场', titleEn:'Newbuild wave: Royal Caribbean Legend of the Seas, Disney Adventure and more debut', summary:'2025–2026 迎来新船交付高峰：皇家加勒比 Star of the Seas（2025.8，24.9 万吨 / 7600 客）、Legend of the Seas（2026.7，第三艘 Icon 级）；迪士尼 Adventure（2026，新加坡，品牌首艘亚洲母港船，约 6000 客）；MSC World Asia（2026.12）；挪威邮轮 Norwegian Luna（2026）等。', summaryEn:'A newbuild surge in 2025-2026: Royal Caribbean Star of the Seas (Aug 2025, 248,663 GT / 7,600 pax) and Legend of the Seas (Jul 2026, 3rd Icon-class); Disney Adventure (2026, Singapore, DCL first Asia-homeport ship, ~6,000 pax); MSC World Asia (Dec 2026); Norwegian Luna (2026).', src:'Cruise Critic / 360Cruising', srcEn:'Cruise Critic', url:'https://www.cruisecritic.com/articles/new-cruise-ships-2025-ranked-largest-to-smallest', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg/640px-C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg', video:'https://youtu.be/8dUOxmjZow8'}
+];
+const VOYAGES=[
+  {line:'皇家加勒比「海洋标志号」东/西加勒比 7 晚', lineEn:'Royal Caribbean Icon of the Seas - Eastern/Western Caribbean 7-night', ship:'海洋标志号 Icon of the Seas', shipEn:'Icon of the Seas', region:'加勒比', regionEn:'Caribbean', dep:'迈阿密', depEn:'Miami', duration:'7 晚', durationEn:'7 nights', priceFrom:'约 ¥8,000 起（参考）', priceFromEn:'from ~¥8,000 (ref)', bookUrl:'https://www.royalcaribbean.com/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg/640px-Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg', video:'https://youtu.be/8dUOxmjZow8'},
+  {line:'MSC「世界欧罗巴号」西地中海 7 晚', lineEn:'MSC World Europa - Western Mediterranean 7-night', ship:'世界欧罗巴号 MSC World Europa', shipEn:'MSC World Europa', region:'地中海', regionEn:'Mediterranean', dep:'巴塞罗那 / 热那亚', depEn:'Barcelona / Genoa', duration:'7 晚', durationEn:'7 nights', priceFrom:'约 €900 起（参考）', priceFromEn:'from ~€900 (ref)', bookUrl:'https://www.msccruises.com/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg/640px-MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg', video:''},
+  {line:'迪士尼 Adventure 新加坡 3–4 晚（无停靠港“目的地船”）', lineEn:'Disney Adventure Singapore 3-4 nights (destination ship, no ports)', ship:'迪士尼冒险号 Disney Adventure', shipEn:'Disney Adventure', region:'东南亚', regionEn:'Southeast Asia', dep:'新加坡', depEn:'Singapore', duration:'3–4 晚', durationEn:'3-4 nights', priceFrom:'约 S$1,200 起（参考）', priceFromEn:'from ~S$1,200 (ref)', bookUrl:'https://www.disneycruise.com/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Disney_Adventure_Disney_Cruise_Line_%2855114134961%29.jpg/640px-Disney_Adventure_Disney_Cruise_Line_%2855114134961%29.jpg', video:''},
+  {line:'爱达·魔都号 上海母港 4–5 晚（日本/韩国）', lineEn:'Adora Magic City - Shanghai homeport 4-5 nights (Japan/Korea)', ship:'爱达·魔都号 Adora Magic City', shipEn:'Adora Magic City', region:'东亚', regionEn:'East Asia', dep:'上海', depEn:'Shanghai', duration:'4–5 晚', durationEn:'4-5 nights', priceFrom:'约 ¥3,000 起（参考）', priceFromEn:'from ~¥3,000 (ref)', bookUrl:'https://www.adoracruises.com/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/ADORA_MAGIC_CITY_at_kochi_port.jpg/640px-ADORA_MAGIC_CITY_at_kochi_port.jpg', video:''}
+];
+const TRAVEL=[
+  {cat:'常识', catEn:'Essentials', title:'第一次坐邮轮，证件怎么准备？', titleEn:'Documents for your first cruise', body:'国际航线需持有效护照（多数目的地要求有效期覆盖航程结束后 6 个月）及相应签证；部分国内母港日韩航线以团队名单过境，仍需护照。建议行前复印/拍照备份、购买境外旅行险；登船牌、护照、信用卡随身带。', bodyEn:'International sailings need a valid passport (usually 6 months beyond the trip) and any visas; some homeport Japan/Korea cruises use group lists but still require your passport. Carry boarding pass, passport and a credit card; make copies and consider travel insurance.', url:'https://cruising.org/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Port_of_Miami_Florida.jpg/640px-Port_of_Miami_Florida.jpg'},
+  {cat:'准备', catEn:'Preparation', title:'邮轮行前打包清单', titleEn:'Pre-cruise packing list', body:'正装/半正装 1–2 套（主餐厅晚宴、船长欢迎酒会）；防晒、泳衣、拖鞋；常用药与晕船药；转换插头（舱房多为欧/美标）；岸游预订确认单。托运行李封箱并挂好行李牌。', bodyEn:'Pack 1-2 smart-casual outfits for dinner / the captain reception; sunscreen, swimwear, slippers; meds and seasickness pills; a travel adapter; shore-excursion vouchers. Tag checked luggage with the supplied luggage tags.', url:'', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg/640px-C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg'},
+  {cat:'贴士', catEn:'Tips', title:'如何减轻/避免晕船', titleEn:'How to avoid seasickness', body:'选低层中部舱房（晃动最小）；大风浪航段避免甲板长时间逗留；出海前保证睡眠、少吃油腻；可备晕船贴/药（遵医嘱）。多数现代大船配减摇鳍，体感平稳。', bodyEn:'Choose a lower, midship cabin (least motion); avoid long deck time in rough seas; rest well and eat light beforehand; seasickness patches or meds help (consult a doctor). Most modern megaships have stabilizers.', url:'', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg/640px-MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg'},
+  {cat:'分享', catEn:'Stories', title:'第一次登船：从码头到舱房', titleEn:'First embarkation: port to cabin', body:'抵达码头→安检→值船柜台核验护照→领取房卡（兼登船证与消费卡）→登船。行李由船员送到舱房（通常登船后 1–2 小时）。上船先熟悉甲板图、预约付费餐厅与演出，开启度假模式。', bodyEn:'At the terminal: security, check-in (passport), receive your key card (also boarding pass and onboard account), then board. Luggage is delivered to your cabin within 1-2 hrs. Explore the deck plan, book specialty dining and shows, and relax.', url:'', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/ADORA_MAGIC_CITY_at_kochi_port.jpg/640px-ADORA_MAGIC_CITY_at_kochi_port.jpg'}
+];
+const SERVICES=[
+  {cat:'餐饮', catEn:'Dining', name:'餐饮：免费主餐 + 特色餐厅', nameEn:'Dining: complimentary & specialty', desc:'多数邮轮含免费主餐厅（分席次正餐）、自助餐厅与快餐；特色餐厅（牛排、日料、意餐等）通常收费。新船餐饮选择极丰富，如 Icon 级有 20+ 种用餐场景。', descEn:'Most lines include a complimentary main dining room, buffet and casual eateries; specialty restaurants (steak, sushi, Italian) usually cost extra. Newbuilds offer 20+ venues, e.g. Icon-class.', url:'https://www.royalcaribbean.com/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg/640px-Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg'},
+  {cat:'娱乐', catEn:'Entertainment', name:'娱乐：百老汇级演出 + 水上乐园', nameEn:'Entertainment: Broadway shows & water parks', desc:'大型船配剧院（音乐剧/杂技/冰秀）、赌场、酒吧与夜店；甲板上有水上乐园、滑梯与泳池。Icon 级设 6 个水滑梯的 Category 6 水上乐园与悬浮无边泳池 Hideaway。', descEn:'Megaships feature theatres (musicals, aqua/ice shows), casinos, bars and nightclubs; top-deck water parks, slides and pools. Icon-class has Category 6 waterpark (6 slides) and the suspended Hideaway infinity pool.', url:'https://www.royalcaribbean.com/', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg/640px-C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg'},
+  {cat:'休闲', catEn:'Leisure', name:'休闲：泳池甲板 + 水疗', nameEn:'Leisure: pool deck & spa', desc:'泳池甲板、日光浴、水疗按摩（SPA）、健身房与跑道是标配；部分船有迷你高尔夫、攀岩、冲浪模拟器。私密日光浴场（adults-only）需预约或套房权益。', descEn:'Pool decks, sunbathing, spa, gym and jogging track are standard; some ships add mini-golf, rock climbing, surf simulators. Private sun decks (adults-only) may need booking or suite perks.', url:'', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg/640px-MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg'},
+  {cat:'健康', catEn:'Wellness', name:'健康：健身中心 + 船医', nameEn:'Wellness: fitness & ship doctor', desc:'船上设有健身中心（器材+课程）、慢跑跑道；24 小时船医诊所处理常见不适（费用计入房卡）。建议自带常用药，严重情况船医可紧急处置并安排岸上医疗。', descEn:'Ships have a fitness center and jogging track; a 24h ship doctor handles common issues (charged to your key card). Bring your own meds; the doctor can treat and arrange shore-side care if needed.', url:'', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Disney_Adventure_Disney_Cruise_Line_%2855114134961%29.jpg/640px-Disney_Adventure_Disney_Cruise_Line_%2855114134961%29.jpg'}
+];
+const LINKS=[
+  {name:'国际邮轮协会 CLIA', nameEn:'Cruise Lines International Association', cat:'协会', catEn:'Association', url:'https://cruising.org', note:'全球邮轮业权威行业组织，发布年度《邮轮业态势》报告', noteEn:'Global cruise industry body; publishes the annual State of the Cruise Industry', img:'https://www.google.com/s2/favicons?domain=cruising.org&sz=64'},
+  {name:'中国交通运输协会邮轮游艇分会（CCYIA）', nameEn:'CCYIA', cat:'协会', catEn:'Association', url:'https://www.ccyia.com', note:'中国邮轮/游艇国家级行业组织，主办中国邮轮产业发展大会（CCS）', noteEn:'China national cruise/yacht industry association; hosts the China Cruise Industry Conference', img:'https://www.google.com/s2/favicons?domain=ccyia.com&sz=64'},
+  {name:'上海海事大学', nameEn:'Shanghai Maritime University', cat:'教育机构', catEn:'Education', url:'https://www.shmtu.edu.cn', note:'以航运、物流、海洋为特色的高校，邮轮/海事人才培养基地', noteEn:'Maritime-focused university; cruise/maritime talent base', img:'https://www.google.com/s2/favicons?domain=shmtu.edu.cn&sz=64'},
+  {name:'国际海事组织 IMO', nameEn:'International Maritime Organization', cat:'国际组织', catEn:'Intl Organization', url:'https://www.imo.org', note:'联合国下属海事安全与防污染专门机构，制定全球航运规则', noteEn:'UN agency for maritime safety & pollution prevention; sets global shipping rules', img:'https://www.google.com/s2/favicons?domain=imo.org&sz=64'}
+];
+function mediaImg(o){ if(!o||!o.img) return ''; return '<img class="ic-img" src="'+o.img+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display=\'none\'">'; }
+function mediaVideo(o){ if(!o||!o.video) return ''; return '<a class="ic-video" href="'+o.video+'" target="_blank" rel="noopener">▶ 视频</a>'; }
+function renderNews(){
+  var box=document.getElementById('newsList'); if(!box) return;
+  var isZh=lang==='zh';
+  var cats=[['要闻','Headlines'],['新闻','News'],['大事件','Events']];
+  var h='';
+  cats.forEach(function(c){
+    var items=NEWS.filter(function(n){return n.cat===c[0];});
+    if(!items.length) return;
+    h+='<h3 class="subT">'+ (isZh?c[0]:c[1]) +'</h3><div class="cardGrid">';
+    items.forEach(function(n){
+      var link=n.url?(' <a href="'+n.url+'" target="_blank" rel="noopener">↗</a>'):'';
+      h+='<div class="infoCard">'+mediaImg(n)+
+         '<div class="ic-date">'+n.date+' · '+(isZh?n.src:n.srcEn)+'</div>'+
+         '<div class="ic-title">'+ (isZh?n.title:n.titleEn) + link +'</div>'+
+         '<div class="ic-body">'+(isZh?n.summary:n.summaryEn)+'</div>'+mediaVideo(n)+'</div>';
+    });
+    h+='</div>';
+  });
+  box.innerHTML=h;
+}
+function renderVoyages(){
+  var box=document.getElementById('voyageList'); if(!box) return;
+  var isZh=lang==='zh';
+  var h='<div class="cardGrid">';
+  VOYAGES.forEach(function(v){
+    var book=v.bookUrl?(' <a class="ic-book" href="'+v.bookUrl+'" target="_blank" rel="noopener">预订 ↗</a>'):'';
+    h+='<div class="infoCard">'+mediaImg(v)+
+       '<div class="ic-title">'+ (isZh?v.line:v.lineEn) +'</div>'+
+       '<div class="ic-meta">'+(isZh?v.ship:v.shipEn)+' · '+(isZh?v.region:v.regionEn)+' · '+(isZh?v.dep:v.depEn)+' · '+(isZh?v.duration:v.durationEn)+'</div>'+
+       '<div class="ic-body">'+(isZh?'票价 ':'Fare ')+(isZh?v.priceFrom:v.priceFromEn)+book+'</div>'+mediaVideo(v)+'</div>';
+  });
+  h+='</div>';
+  box.innerHTML=h;
+}
+function renderTravel(){
+  var box=document.getElementById('travelList'); if(!box) return;
+  var isZh=lang==='zh';
+  var cats=[['常识','Essentials'],['准备','Preparation'],['贴士','Tips'],['分享','Stories']];
+  var h='';
+  cats.forEach(function(c){
+    var items=TRAVEL.filter(function(t){return t.cat===c[0];});
+    if(!items.length) return;
+    h+='<h3 class="subT">'+ (isZh?c[0]:c[1]) +'</h3><div class="cardGrid">';
+    items.forEach(function(t){
+      var link=t.url?(' <a href="'+t.url+'" target="_blank" rel="noopener">↗</a>'):'';
+      h+='<div class="infoCard">'+mediaImg(t)+
+         '<div class="ic-title">'+ (isZh?t.title:t.titleEn) + link +'</div>'+
+         '<div class="ic-body">'+(isZh?t.body:t.bodyEn)+'</div>'+mediaVideo(t)+'</div>';
+    });
+    h+='</div>';
+  });
+  box.innerHTML=h;
+}
+function renderServices(){
+  var box=document.getElementById('serviceList'); if(!box) return;
+  var isZh=lang==='zh';
+  var cats=[['餐饮','Dining'],['娱乐','Entertainment'],['休闲','Leisure'],['健康','Wellness']];
+  var h='';
+  cats.forEach(function(c){
+    var items=SERVICES.filter(function(s){return s.cat===c[0];});
+    if(!items.length) return;
+    h+='<h3 class="subT">'+ (isZh?c[0]:c[1]) +'</h3><div class="cardGrid">';
+    items.forEach(function(s){
+      var link=s.url?(' <a href="'+s.url+'" target="_blank" rel="noopener">↗</a>'):'';
+      h+='<div class="infoCard">'+mediaImg(s)+
+         '<div class="ic-title">'+ (isZh?s.name:s.nameEn) + link +'</div>'+
+         '<div class="ic-body">'+(isZh?s.desc:s.descEn)+'</div>'+mediaVideo(s)+'</div>';
+    });
+    h+='</div>';
+  });
+  box.innerHTML=h;
+}
+function renderLinks(){
+  var box=document.getElementById('linkList'); if(!box) return;
+  var isZh=lang==='zh';
+  var cats=[['协会','Association'],['组织','Organization'],['教育机构','Education']];
+  var h='';
+  cats.forEach(function(c){
+    var items=LINKS.filter(function(l){return l.cat===c[0];});
+    if(!items.length) return;
+    h+='<h3 class="subT">'+ (isZh?c[0]:c[1]) +'</h3><div class="linksGrid">';
+    items.forEach(function(l){
+      var inner=(l.img?'<img class="lc-img" src="'+l.img+'" onerror="this.style.display=\'none\'">':'')+'<b>'+(isZh?l.name:l.nameEn)+'</b><span>'+(isZh?l.note:l.noteEn)+'</span>';
+      h+= l.url ? ('<a class="linkCard" href="'+l.url+'" target="_blank" rel="noopener">'+inner+'</a>')
+                : ('<div class="linkCard">'+inner+'</div>');
+    });
+    h+='</div>';
+  });
+  box.innerHTML=h;
+}
+
 /* ================= MAP (Tencent GL JS, compliant) ================= */
 let mapInited=false, mapTried=0;
 let heatLayer=null, heatOn=false;
@@ -2846,6 +3192,17 @@ function applyLang(){
   document.getElementById('deptS').textContent=I18N[lang].deptS;
   document.getElementById('trendT').textContent=I18N[lang].trendT;
   document.getElementById('trendS').textContent=I18N[lang].trendS;
+  document.getElementById('newsT').textContent=I18N[lang].newsT;
+  document.getElementById('newsS').textContent=I18N[lang].newsS;
+  document.getElementById('newsLead').textContent=I18N[lang].newsLead;
+  document.getElementById('voyagesT').textContent=I18N[lang].voyagesT;
+  document.getElementById('voyagesS').textContent=I18N[lang].voyagesS;
+  document.getElementById('travelT').textContent=I18N[lang].travelT;
+  document.getElementById('travelS').textContent=I18N[lang].travelS;
+  document.getElementById('servicesT').textContent=I18N[lang].servicesT;
+  document.getElementById('servicesS').textContent=I18N[lang].servicesS;
+  document.getElementById('linksT').textContent=I18N[lang].linksT;
+  document.getElementById('linksS').textContent=I18N[lang].linksS;
   document.getElementById('mapT').textContent=I18N[lang].mapT;
   document.getElementById('mapS').textContent=I18N[lang].mapS;
   document.getElementById('srcNote').textContent=I18N[lang].srcNote;
@@ -2860,7 +3217,7 @@ function applyLang(){
   document.getElementById('histFleetH').textContent=I18N[lang].histFleetH;
   document.getElementById('histCapH').textContent=I18N[lang].histCapH;
   document.getElementById('histFoot').textContent=I18N[lang].histFoot;
-  if(document.getElementById('histStart')) renderHistory();
+  if(canView() && document.getElementById('histStart')) renderHistory();
   document.getElementById('coSearch').placeholder=I18N[lang].coSearchPh;
   document.getElementById('shipSearch').placeholder=I18N[lang].shipSearchPh;
   document.getElementById('portSearch').placeholder=I18N[lang].portSearchPh;
@@ -2882,7 +3239,17 @@ function applyLang(){
   document.getElementById('expPorts').textContent=I18N[lang].exp;
   document.getElementById('langBtn').textContent = lang==='zh'?'EN':'中';
   document.documentElement.lang = lang;
-  renderStats(); renderRegionPax(); renderMarketShare(); renderTopDest(); renderCompanies(); renderShips(); renderPorts(); renderOrders(); renderRegs(); renderDepts(); renderPortRank(); renderRouteAreas(); renderCruiseRoutes(); renderTrends();
+  if(canView()){
+    // 解除访客锁定：移除 glocked 类与锁定卡，避免从访客切回会员时锁定态残留
+    ['overview','companies','ships','depts','ports','routes','regs','trends','news','voyages','travel','services','links'].forEach(function(id){
+      const s=document.getElementById(id); if(!s) return;
+      s.classList.remove('glocked');
+      const n=s.querySelector('.locked-note'); if(n) n.remove();
+    });
+    renderStats(); renderRegionPax(); renderMarketShare(); renderTopDest(); renderCompanies(); renderShips(); renderPorts(); renderOrders(); renderRegs(); renderDepts(); renderPortRank(); renderRouteAreas(); renderCruiseRoutes(); renderTrends(); renderNews(); renderVoyages(); renderTravel(); renderServices(); renderLinks();
+  } else {
+    renderLockedAll();
+  }
   if(mapInited){ // refresh map note language
     document.getElementById('mapNote').textContent = lang==='en'
       ? 'Base map © Tencent. Click a marker for passenger volume.'
@@ -2891,6 +3258,7 @@ function applyLang(){
   }
   const piBox=document.getElementById('portInfo');
   if(piBox && piBox.querySelector('.pi-empty')) piBox.innerHTML='<div class="pi-empty">'+I18N[lang].piEmpty+'</div>';
+  applyAuthUI();
 }
 document.getElementById('langBtn').addEventListener('click',()=>{
   lang = lang==='zh'?'en':'zh';
@@ -2917,10 +3285,10 @@ function initHistSelector(){
     else { let def=2020; if(def>maxStart)def=maxStart; if(def<minY)def=minY; sel.value=def; }
   }
   fillStart();
-  lenSel.addEventListener('change',()=>{ fillStart(); renderHistory(); });
-  sel.addEventListener('change',renderHistory);
-  metSel.addEventListener('change',renderHistory);
-  renderHistory();
+  lenSel.addEventListener('change',function(){ fillStart(); if(canView()) renderHistory(); });
+  sel.addEventListener('change',function(){ if(canView()) renderHistory(); });
+  metSel.addEventListener('change',function(){ if(canView()) renderHistory(); });
+  if(canView()) renderHistory();
 }
 function renderHistory(){
   const L=I18N[lang];
@@ -3023,45 +3391,370 @@ function showView(v){
 }
 navBtns.forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 
-document.getElementById('globalSearch').addEventListener('input',e=>{
-  const q=e.target.value.trim().toLowerCase();
-  if(!q){showView('overview');return;}
-  const inShips=ships.filter(s=>(s.name+s.brand+s.company+s.note).toLowerCase().includes(q));
-  const inCos=companies.filter(c=>(c.name+c.note).toLowerCase().includes(q));
-  const inPorts=ports.filter(p=>(p.name+p.country+p.note).toLowerCase().includes(q));
-  const inRegs=regs.filter(r=>(r.name+r.req+r.scope).toLowerCase().includes(q));
-  showView('ships');
-  let html='';
-  if(inShips.length){
-    html=inShips.map(s=>`<div class="card"><h3>${s.name}</h3>
-      <div>${propPill(s.prop)}<span class="tag">${lang==='en'?enPart(s.brand):s.brand}</span></div>
-      <div class="kv"><b>GT：</b>${s.gt}　<b>Year：</b>${s.year}</div>
-      <div class="kv">${s.note}</div></div>`).join('');
-    document.getElementById('shipCount').textContent=(lang==='en'?'Matches ':'匹配 ')+inShips.length+(lang==='en'?' ships':' 艘');
-  } else if(inCos.length||inPorts.length||inRegs.length){
-    inCos.forEach(c=>html+=`<div class="card"><h3>${lang==='en'?c.nameEn:c.name}</h3><span class="tag">${c.type}</span><div class="kv">${lang==='en'?c.noteEn:c.note}</div></div>`);
-    inPorts.forEach(p=>html+=`<div class="card"><h3>${lang==='en'?p.nameEn:p.name}</h3><span class="tag">${lang==='en'?p.countryEn:p.country}</span><div class="kv"><b>${lang==='en'?'2024 Pax':'2024客量'}：</b>${p.pax}</div><div class="kv">${lang==='en'?p.noteEn:p.note}</div></div>`);
-    inRegs.forEach(r=>html+=`<div class="card"><h3>${lang==='en'?r.nameEn:r.name}</h3><div class="kv">${lang==='en'?r.reqEn:r.req}</div></div>`);
-    document.getElementById('shipCount').textContent=(lang==='en'?'Global matches':'全局匹配结果');
-  } else {
-    html='<div class="empty">'+(lang==='en'?'No results for "'+e.target.value+'". Try another tab.':'未找到「'+e.target.value+'」相关结果，可切换其他标签页浏览。')+'</div>';
-    document.getElementById('shipCount').textContent='';
+/* 全局跨板块搜索 */
+(function(){
+  const gs=document.getElementById('globalSearch');
+  const panel=document.createElement('div');
+  panel.id='searchPanel'; panel.className='search-panel';
+  document.querySelector('.topbar .wrap').insertBefore(panel, gs.nextSibling);
+  function showResults(q){
+    if(!q){ panel.style.display='none'; panel.innerHTML=''; return; }
+    const isZh=lang==='zh';
+    const limit=5;
+    const rShips=ships.filter(s=>(s.name+' '+(s.brand||'')+' '+(s.company||'')+' '+(s.builder||'')+' '+(s.note||'')).toLowerCase().includes(q)).slice(0,limit);
+    const rCos=companies.filter(c=>(c.name+(c.nameEn||'')+' '+(c.note||'')+' '+(c.noteEn||'')).toLowerCase().includes(q)).slice(0,limit);
+    const rPorts=ports.filter(p=>(p.name+(p.nameEn||'')+' '+(p.country||'')+' '+(p.countryEn||'')+' '+(p.seaArea||'')+' '+(p.note||'')).toLowerCase().includes(q)).slice(0,limit);
+    const rRegs=regs.filter(r=>(r.name+(r.nameEn||'')+' '+(r.req||'')+' '+(r.reqEn||'')).toLowerCase().includes(q)).slice(0,limit);
+    const rOrders=orders.filter(o=>(o.ship_name+' '+(o.brand||'')+' '+(o.company||'')+' '+(o.builder||'')).toLowerCase().includes(q)).slice(0,limit);
+    const total=rShips.length+rCos.length+rPorts.length+rRegs.length+rOrders.length;
+    if(!total){
+      panel.innerHTML='<div class="sp-empty">'+(isZh?'未找到「'+gs.value+'」相关结果':'No results for "'+gs.value+'"')+'</div>';
+      panel.style.display='block'; return;
+    }
+    let h='';
+    const sec=(label,arr,view,renderFn)=>{
+      if(!arr.length) return '';
+      return '<div class="sp-group"><div class="sp-gtitle">'+label+' <span class="sp-count">'+arr.length+'</span></div>'+arr.map(renderFn).join('')+'</div>';
+    };
+    h+=sec(isZh?'船舶档案':'Ships',rShips,'ships',s=>{
+      return '<div class="sp-item" data-view="ships" data-name="'+escapeHtml(s.name)+'"><b>'+escapeHtml(s.name)+'</b><span>'+escapeHtml(s.brand||'')+'</span><small>'+escapeHtml(s.gt||'')+'</small></div>';
+    });
+    h+=sec(isZh?'品牌公司':'Brands',rCos,'companies',c=>{
+      return '<div class="sp-item" data-view="companies" data-name="'+escapeHtml(c.name)+'"><b>'+escapeHtml(c.name)+'</b><span>'+(isZh?c.type:(c.typeEn||c.type))+'</span></div>';
+    });
+    h+=sec(isZh?'港口':'Ports',rPorts,'ports',p=>{
+      return '<div class="sp-item" data-view="ports" data-name="'+escapeHtml(p.name)+'"><b>'+escapeHtml(p.name)+'</b><span>'+escapeHtml(p.country||(p.countryEn||''))+'</span></div>';
+    });
+    h+=sec(isZh?'法规':'Regulations',rRegs,'regs',r=>{
+      return '<div class="sp-item" data-view="regs" data-name="'+escapeHtml(r.name)+'"><b>'+escapeHtml(r.name)+'</b><span>'+(isZh?r.jurisdiction:(r.jurisdictionEn||r.jurisdiction))+'</span></div>';
+    });
+    h+=sec(isZh?'订单':'Orders',rOrders,'ships',o=>{
+      return '<div class="sp-item" data-view="ships" data-name="'+escapeHtml(o.ship_name||'')+'"><b>'+escapeHtml(o.ship_name||'')+'</b><span>'+escapeHtml(o.brand||o.company||'')+' · '+escapeHtml(o.delivery_date||'')+'</span></div>';
+    });
+    panel.innerHTML=h; panel.style.display='block';
+    panel.querySelectorAll('.sp-item').forEach(el=>{
+      el.addEventListener('click',()=>{
+        showView(el.dataset.view);
+        if(el.dataset.view==='ships'){ document.getElementById('shipSearch').value=el.dataset.name; renderShips(); renderOrders(); }
+        panel.style.display='none'; gs.value='';
+      });
+    });
   }
-  shipGrid.innerHTML=html;
+  gs.addEventListener('input',e=>{
+    if(!canView()){ e.target.value=''; openAuthModal('login'); return; }
+    const q=e.target.value.trim().toLowerCase();
+    if(q.length<1){ panel.style.display='none'; return; }
+    showResults(q);
+  });
+  gs.addEventListener('focus',()=>{ if(gs.value.trim()) showResults(gs.value.trim().toLowerCase()); });
+  gs.addEventListener('keydown',e=>{ if(e.key==='Escape'){ panel.style.display='none'; gs.blur(); } });
+  document.addEventListener('click',e=>{
+    if(!panel.contains(e.target)&&e.target!==gs){ panel.style.display='none'; }
+  });
+})();
+;
+
+/* ================= AUTH 用户权限 ================= */
+const LS_USERS='cruise_users_v1', LS_SESSION='cruise_session_v1';
+const SENIOR_THRESHOLD=10;             // 资深会员：累计登录访问达到该次数
+/* 管理员账号：登录这些用户名（或在网址后加 ?admin=1）即可使用「用户管理」面板。
+   想让自己成为管理员，把下面数组里加上你的用户名即可，例如 ['admin','lenny']。 */
+const ADMIN_USERS=['admin'];
+function getUsers(){ try{ return JSON.parse(localStorage.getItem(LS_USERS))||{}; }catch(e){ return {}; } }
+function saveUsers(u){ localStorage.setItem(LS_USERS, JSON.stringify(u)); }
+function getSession(){ return localStorage.getItem(LS_SESSION)||''; }
+function setSession(n){ if(n) localStorage.setItem(LS_SESSION,n); else localStorage.removeItem(LS_SESSION); }
+async function hashPW(pw){
+  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function register(uname,pw,contact){
+  uname=(uname||'').trim();
+  if(!uname) return {ok:false,msg:'请输入用户名'};
+  if((pw||'').length<6) return {ok:false,msg:'密码至少 6 位'};
+  const u=getUsers();
+  if(u[uname]) return {ok:false,msg:'该用户名已存在'};
+  u[uname]={pw:await hashPW(pw), visits:0, regAt:Date.now(), contact:(contact||'').trim()};
+  saveUsers(u);
+  return {ok:true};
+}
+async function login(uname,pw){
+  uname=(uname||'').trim();
+  const u=getUsers()[uname];
+  if(!u) return {ok:false,msg:'用户不存在，请先注册'};
+  if(u.pw!==await hashPW(pw)) return {ok:false,msg:'密码错误'};
+  setSession(uname);
+  return {ok:true};
+}
+function logout(){ setSession(''); }
+function getUser(uname){ return getUsers()[uname]; }
+/* 本地找回/重置密码：纯前端无邮箱，输入用户名+新密码直接改写哈希。
+   注意：这是本地机制，任何知道用户名的人都能重置其密码——对软门槛场景可接受，请知悉。 */
+async function resetPassword(uname,pw){
+  uname=(uname||'').trim();
+  if(!uname) return {ok:false,msg:'请输入用户名'};
+  if((pw||'').length<6) return {ok:false,msg:'密码至少 6 位'};
+  const u=getUsers();
+  if(!u[uname]) return {ok:false,msg:'该用户名不存在'};
+  u[uname].pw=await hashPW(pw); saveUsers(u);
+  return {ok:true};
+}
+/* 管理员判定：登录账号在 ADMIN_USERS 中，或网址带 ?admin=1（文件拥有者快捷入口） */
+function isAdmin(){
+  const n=getSession();
+  if(/[?&]admin=1\b/.test(location.search)) return true;
+  return !!(n && (ADMIN_USERS||[]).indexOf(n)>=0);
+}
+function incVisits(uname){
+  if(!uname) return 0;
+  const u=getUsers(); if(!u[uname]) return 0;
+  u[uname].visits=(u[uname].visits||0)+1; saveUsers(u);
+  return u[uname].visits;
+}
+function userLevel(){
+  const n=getSession(); if(!n) return 'guest';
+  const u=getUser(n); if(!u) return 'guest';
+  return (u.visits||0)>=SENIOR_THRESHOLD ? 'senior' : 'member';
+}
+function canView(){ return userLevel()!=='guest'; }
+
+/* 访客锁定：仅保留标题与简介，隐藏明细并提示登录 */
+const LOCK_KEEP=new Set(['overviewLead','overviewT','overviewS','coT','coS','shipT','shipS','deptT','deptS','portT','portS','routeT','routeS','regT','regS','trendT','trendS']);
+function renderLockedAll(){
+  ['overview','companies','ships','depts','ports','routes','regs','trends','news','voyages','travel','services','links'].forEach(function(id){
+    const sec=document.getElementById(id); if(!sec) return;
+    sec.classList.add('glocked');           // 呈现层强制隐藏所有明细（见 .vsec.glocked CSS，优先级最高）
+    let note=sec.querySelector('.locked-note');
+    if(!note){ note=document.createElement('div'); note.className='locked-note'; sec.appendChild(note); }
+    note.style.display='block';
+    const isZh=lang==='zh';
+    note.innerHTML='<div class="lk">🔒</div><h4>'+(isZh?'内容已加密保护':'Content protected')+'</h4>'+
+      '<p>'+(isZh?'完整数据仅向注册会员开放。请注册或登录后查看本板块的详细船队档案、岗位体系、港口信息等。':'Full data is available to registered members only. Please sign up or log in to view detailed fleet, positions and port information.')+'</p>'+
+      '<button type="button" onclick="openAuthModal(\'login\')">'+(isZh?'注册 / 登录':'Sign up / Log in')+'</button>';
+  });
+}
+
+/* 防复制 + 水印（member 级启用，senior/guest 解除） */
+function copyGuardHandler(e){ e.preventDefault(); return false; }
+function setCopyGuard(on){
+  if(on){
+    document.addEventListener('contextmenu',copyGuardHandler,true);
+    document.addEventListener('copy',copyGuardHandler,true);
+    document.addEventListener('cut',copyGuardHandler,true);
+    document.addEventListener('selectstart',copyGuardHandler,true);
+    document.body.classList.add('nocopy');
+  }else{
+    document.removeEventListener('contextmenu',copyGuardHandler,true);
+    document.removeEventListener('copy',copyGuardHandler,true);
+    document.removeEventListener('cut',copyGuardHandler,true);
+    document.removeEventListener('selectstart',copyGuardHandler,true);
+    document.body.classList.remove('nocopy');
+  }
+}
+function buildWatermark(){
+  let wm=document.getElementById('wm');
+  if(!wm){ wm=document.createElement('div'); wm.className='wm'; wm.id='wm'; document.body.appendChild(wm); }
+  const n=getSession(); const d=new Date().toLocaleDateString();
+  const txt=(n?('会员：'+n+'  '):'')+d+'  国际邮轮行业资料库';
+  let html=''; const cols=6, rows=12;
+  for(let r=0;r<rows;r++){ for(let c=0;c<cols;c++){ const left=(c*17)+(r%2?8:0); const top=(r*9); html+='<span style="left:'+left+'%;top:'+top+'%">'+txt+'</span>'; } }
+  wm.innerHTML=html;
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function applyAuthUI(){
+  const level=userLevel(); const n=getSession();
+  const box=document.getElementById('userBox'); if(!box) return;
+  if(level==='guest'){
+    box.innerHTML='<button class="ubtn primary" onclick="openAuthModal(\'login\')">'+(lang==='zh'?'登录':'Log in')+'</button>'+
+                  '<button class="ubtn" onclick="openAuthModal(\'register\')">'+(lang==='zh'?'注册':'Sign up')+'</button>';
+  }else{
+    const u=getUser(n)||{}; const v=u.visits||0;
+    const lvTxt=level==='senior'?(lang==='zh'?'资深会员':'Senior'):(lang==='zh'?'注册会员':'Member');
+    const left=level==='senior'?'':(lang==='zh'?(' 还需 '+(SENIOR_THRESHOLD-v)+' 次访问升级资深'):(' '+(SENIOR_THRESHOLD-v)+' more visits to Senior'));
+    const adminBtn=isAdmin()?'<button class="ubtn ghost" onclick="openAdminPanel()">'+(lang==='zh'?'用户管理':'Manage')+'</button>':'';
+    box.innerHTML='<span class="uinfo" title="'+(escapeHtml(left))+'"><b>'+escapeHtml(n)+'</b><span class="ulevel'+(level==='senior'?' senior':'')+'">'+lvTxt+'</span></span>'+
+                  adminBtn+
+                  '<button class="ubtn ghost" onclick="doLogout()">'+(lang==='zh'?'退出':'Log out')+'</button>';
+  }
+  setCopyGuard(level==='member');
+  const wm=document.getElementById('wm'); if(wm) wm.style.display=(level==='member')?'block':'none';
+  if(level==='member') buildWatermark();
+  document.querySelectorAll('.exp').forEach(function(e){ e.style.display=(level==='senior')?'inline-block':'none'; });
+}
+
+/* 登录 / 注册 / 找回密码 弹窗 */
+let authMode='login';
+function openAuthModal(mode){
+  authMode=mode||'login';
+  const isZh=lang==='zh';
+  const titleMap={login:isZh?'登录':'Log in', register:isZh?'注册':'Sign up', resetpw:isZh?'找回密码':'Reset password'};
+  const subMap={login:isZh?'登录后查看完整资料库内容':'Log in to view full content',
+                register:isZh?'注册成为会员，查看完整资料库':'Sign up to access full database',
+                resetpw:isZh?'输入用户名和思考新密码，本地直接重置（无邮箱验证）':'Enter your username and a new password to reset locally'};
+  document.getElementById('authTitle').textContent=titleMap[authMode];
+  document.getElementById('authSub').textContent=subMap[authMode];
+  document.getElementById('authNameLbl').textContent=isZh?'用户名':'Username';
+  document.getElementById('authPwLbl').textContent=isZh?(authMode==='resetpw'?'新密码':'密码'):(authMode==='resetpw'?'New password':'Password');
+  document.getElementById('authName').value='';
+  document.getElementById('authPw').value='';
+  document.getElementById('authContact').value='';
+  document.getElementById('authContactLbl').textContent=isZh?'邮箱 / 手机号（选填）':'Email / Phone (optional)';
+  document.getElementById('authContactRow').style.display = authMode==='register' ? 'block' : 'none';
+  document.getElementById('authErr').textContent='';
+  const submitMap={login:isZh?'登录':'Log in', register:isZh?'注册':'Sign up', resetpw:isZh?'重置密码':'Reset'};
+  document.getElementById('authSubmit').textContent=submitMap[authMode];
+  // 切换文案 + 忘记密码入口
+  let sw='';
+  if(authMode==='login'){
+    sw=isZh?'还没有账号？<a onclick="openAuthModal(\'register\')">立即注册</a>　·　<a onclick="openAuthModal(\'resetpw\')">忘记密码？</a>'
+            :'No account? <a onclick="openAuthModal(\'register\')">Sign up</a>　·　<a onclick="openAuthModal(\'resetpw\')">Forgot password?</a>';
+  }else if(authMode==='register'){
+    sw=isZh?'已有账号？<a onclick="openAuthModal(\'login\')">去登录</a>'
+            :'Have an account? <a onclick="openAuthModal(\'login\')">Log in</a>';
+  }else{
+    sw=isZh?'<a onclick="openAuthModal(\'login\')">返回登录</a>'
+            :'<a onclick="openAuthModal(\'login\')">Back to log in</a>';
+  }
+  document.getElementById('authSwitch').innerHTML=sw;
+  document.getElementById('authModal').classList.add('show');
+  document.getElementById('authName').focus();
+}
+function closeAuthModal(){ document.getElementById('authModal').classList.remove('show'); }
+async function submitAuth(){
+  const uname=document.getElementById('authName').value;
+  const pw=document.getElementById('authPw').value;
+  const contact=document.getElementById('authContact').value;
+  const err=document.getElementById('authErr');
+  const isZh=lang==='zh';
+  let res;
+  if(authMode==='register'){ res=await register(uname,pw,contact); if(res.ok) setSession((uname||'').trim()); }
+  else if(authMode==='resetpw'){ res=await resetPassword(uname,pw); }
+  else { res=await login(uname,pw); }
+  if(!res.ok){
+    const map={'请输入用户名':'Please enter a username','密码至少 6 位':'Password needs at least 6 characters','该用户名已存在':'Username already exists','用户不存在，请先注册':'User not found, please sign up first','密码错误':'Wrong password','该用户名不存在':'Username not found'};
+    err.textContent=isZh?res.msg:(map[res.msg]||res.msg); return;
+  }
+  if(authMode==='resetpw'){
+    openAuthModal('login');
+    document.getElementById('authErr').textContent=isZh?'密码已重置，请用新密码登录':'Password reset, please log in with the new password';
+    return;
+  }
+  closeAuthModal();
+  const cur=getSession(); if(cur) incVisits(cur);
+  applyLang();
+}
+function doLogout(){ logout(); applyLang(); }
+/* 弹窗事件绑定（延迟到 DOMContentLoaded，因登录弹窗 HTML 在脚本之后解析，提前绑定会拿到 null 并中断初始化） */
+window.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('authCancel').addEventListener('click',closeAuthModal);
+  document.getElementById('authSubmit').addEventListener('click',submitAuth);
+  document.getElementById('authModal').addEventListener('click',function(e){ if(e.target===this) closeAuthModal(); });
+  document.getElementById('authName').addEventListener('keydown',function(e){ if(e.key==='Enter') submitAuth(); });
+  document.getElementById('authPw').addEventListener('keydown',function(e){ if(e.key==='Enter') submitAuth(); });
+  const am=document.getElementById('adminModal');
+  if(am) am.addEventListener('click',function(e){ if(e.target===this) closeAdminPanel(); });
 });
 
+/* ================= 用户管理（管理员）面板 ================= */
+function openAdminPanel(){
+  if(!isAdmin()){ alert(lang==='zh'?'需要管理员权限':'Admin privileges required'); return; }
+  renderAdminPanel();
+  document.getElementById('adminModal').classList.add('show');
+}
+function closeAdminPanel(){ const m=document.getElementById('adminModal'); if(m) m.classList.remove('show'); }
+function fmtDate(ts){
+  if(!ts) return '—';
+  const d=new Date(ts), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function renderAdminPanel(){
+  const u=getUsers(); const names=Object.keys(u).sort();
+  const total=names.length;
+  let sumVisits=0,nSenior=0,nMember=0;
+  names.forEach(n=>{ const x=u[n]; sumVisits+=(x.visits||0); if((x.visits||0)>=SENIOR_THRESHOLD) nSenior++; else nMember++; });
+  const isZh=lang==='zh';
+  const sub=document.getElementById('adminSub');
+  if(sub) sub.textContent=isZh?('共 '+total+' 个注册账号 · 累计访问 '+sumVisits+' 次（资深 '+nSenior+' / 会员 '+nMember+'）')
+                               :(total+' accounts · '+sumVisits+' total visits (Senior '+nSenior+' / Member '+nMember+')');
+  let html='<div class="tablewrap"><table class="admin-tbl"><thead><tr>'+
+    '<th>'+(isZh?'用户名':'User')+'</th><th>'+(isZh?'注册时间':'Registered')+'</th><th>'+(isZh?'访问':'Visits')+'</th><th>'+(isZh?'等级':'Level')+'</th><th>'+(isZh?'联系方式':'Contact')+'</th><th>'+(isZh?'操作':'Actions')+'</th>'+
+    '</tr></thead><tbody>';
+  names.forEach(n=>{
+    const x=u[n]; const lv=(x.visits||0)>=SENIOR_THRESHOLD?(isZh?'资深':'Senior'):(isZh?'会员':'Member');
+    const esc=escapeHtml;
+    html+='<tr><td class="un">'+esc(n)+'</td><td>'+fmtDate(x.regAt)+'</td><td>'+(x.visits||0)+'</td><td>'+lv+'</td><td>'+(esc(x.contact)||'—')+'</td>'+
+      '<td class="acts">'+
+      '<button class="ab" onclick="adminResetPw(\''+esc(n)+'\')">'+(isZh?'重置密码':'Reset PW')+'</button>'+
+      '<button class="ab" onclick="adminSetVisits(\''+esc(n)+'\')">'+(isZh?'设访问数':'Set visits')+'</button>'+
+      '<button class="ab del" onclick="adminDeleteUser(\''+esc(n)+'\')">'+(isZh?'删除':'Delete')+'</button>'+
+      '</td></tr>';
+  });
+  if(!total) html+='<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px">'+(isZh?'暂无注册账号':'No accounts yet')+'</td></tr>';
+  html+='</tbody></table></div>';
+  const list=document.getElementById('adminList'); if(list) list.innerHTML=html;
+}
+function adminResetPw(uname){
+  const np=prompt(lang==='zh'?('为「'+uname+'」设置新密码（至少 6 位）：'):('New password for '+uname+' (min 6 chars):'));
+  if(np===null) return;
+  (async()=>{
+    const res=await resetPassword(uname,np);
+    if(res.ok){ alert(lang==='zh'?'密码已重置':'Password reset'); renderAdminPanel(); }
+    else { alert(lang==='zh'?(res.msg||'失败'):(res.msg||'failed')); }
+  })();
+}
+function adminSetVisits(uname){
+  const cur=(getUsers()[uname]||{}).visits||0;
+  const v=prompt(lang==='zh'?('设置「'+uname+'」的累计访问次数（当前 '+cur+'，≥ '+SENIOR_THRESHOLD+' 为资深）：'):('Set cumulative visits for '+uname+' (current '+cur+', >= '+SENIOR_THRESHOLD+' = Senior):'), String(cur));
+  if(v===null) return;
+  const n=parseInt(v,10); if(isNaN(n)||n<0) return;
+  const u=getUsers(); if(!u[uname]) return; u[uname].visits=n; saveUsers(u);
+  renderAdminPanel(); applyAuthUI();
+}
+function adminDeleteUser(uname){
+  if(!confirm(lang==='zh'?('确认删除账号「'+uname+'」？此操作不可撤销。'):('Delete account '+uname+'? This cannot be undone.'))) return;
+  const u=getUsers(); if(!u[uname]) return; delete u[uname]; saveUsers(u);
+  if(getSession()===uname){ setSession(''); applyLang(); }
+  renderAdminPanel(); applyAuthUI();
+}
+function csvCell(v){
+  const s=String(v==null?'':v);
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+function adminExportCsv(){
+  const u=getUsers(); const names=Object.keys(u).sort();
+  const isZh=lang==='zh';
+  const header=[isZh?'用户名':'User',isZh?'注册时间':'Registered',isZh?'访问次数':'Visits',isZh?'等级':'Level',isZh?'联系方式':'Contact'];
+  const rows=[header.map(csvCell).join(',')];
+  names.forEach(n=>{
+    const x=u[n];
+    const lv=(x.visits||0)>=SENIOR_THRESHOLD?(isZh?'资深':'Senior'):(isZh?'会员':'Member');
+    rows.push([n, fmtDate(x.regAt), (x.visits||0), lv, x.contact||''].map(csvCell).join(','));
+  });
+  // UTF-8 BOM：保证 Excel 正确识别中文
+  const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const stamp=new Date().toISOString().slice(0,10);
+  a.href=url; a.download='邮轮资料库_账号清单_'+stamp+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+
 /* ================= INIT ================= */
-renderStats();
+if(canView()) renderStats();
+const _cur=getSession(); if(_cur) incVisits(_cur);
 applyLang();
 initHistSelector();
 // Optional live API: if enabled, merge real fleet over the bundled data.
-loadFleetLive().then(live=>{
-  if(live && live.length){
-    ships.length=0; live.forEach(s=>ships.push(s));
-    document.getElementById('shipTotalBadge').textContent=(lang==='en'?'Total ':'共 ')+ships.length+(lang==='en'?' ships':' 艘');
-    renderShips();
-  }
-}).catch(()=>{});
+if(canView()){
+  loadFleetLive().then(live=>{
+    if(live && live.length){
+      ships.length=0; live.forEach(s=>ships.push(s));
+      document.getElementById('shipTotalBadge').textContent=(lang==='en'?'Total ':'共 ')+ships.length+(lang==='en'?' ships':' 艘');
+      renderShips();
+    }
+  }).catch(()=>{});
+}
 </script>
 <footer class="site-footer" style="text-align:center;padding:20px 14px;margin-top:30px;border-top:1px solid rgba(0,0,0,.08);color:#6b7280;font-size:13px;line-height:1.7">
   <div class="counter">
@@ -3071,7 +3764,78 @@ loadFleetLive().then(live=>{
   </div>
   <div style="margin-top:7px;font-size:12px;opacity:.72">国际邮轮行业资料库 · 数据以网页主版为准，手机 APP 自动联动更新 · Cruise Industry Database</div>
 </footer>
+
+<!-- 登录 / 注册 弹窗 -->
+<div id="authModal" class="auth-modal">
+  <div class="auth-card">
+    <h3 id="authTitle">登录</h3>
+    <p class="sub" id="authSub">登录后查看完整资料库内容</p>
+    <label id="authNameLbl">用户名</label>
+    <input id="authName" autocomplete="username" placeholder="请输入用户名">
+    <label id="authPwLbl">密码</label>
+    <input id="authPw" type="password" autocomplete="current-password" placeholder="请输入密码（至少 6 位）">
+    <div id="authContactRow">
+      <label id="authContactLbl">邮箱 / 手机号（选填）</label>
+      <input id="authContact" autocomplete="email" placeholder="便于我们联系您（选填）">
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <div class="row">
+      <button class="cancel" id="authCancel" type="button">取消</button>
+      <button class="submit" id="authSubmit" type="button">登录</button>
+    </div>
+    <div class="auth-switch" id="authSwitch"></div>
+  </div>
+</div>
+
+<!-- 用户管理（管理员）弹窗 -->
+<div id="adminModal" class="auth-modal">
+  <div class="auth-card admin-card">
+    <h3 id="adminTitle">用户管理</h3>
+    <p class="sub" id="adminSub"></p>
+    <div id="adminList" class="admin-list"></div>
+    <div class="row">
+      <button class="ab" type="button" onclick="adminExportCsv()" style="border-color:#2563eb;color:#2563eb">导出全部账号为 CSV</button>
+      <button class="cancel" type="button" onclick="closeAdminPanel()">关闭</button>
+    </div>
+  </div>
+</div>
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+<!-- 权限演示切换面板：仅当 URL 带 ?demo=1 时出现，用于一键预览 访客/会员/资深 三态 -->
+<div id="demoPanel" style="display:none;position:fixed;left:12px;bottom:12px;z-index:99999;background:#fff;border:1px solid #2563eb;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font:13px/1.4 system-ui,'Microsoft YaHei',sans-serif;max-width:240px">
+  <div style="font-weight:700;color:#2563eb;margin-bottom:6px">权限演示切换</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button data-st="guest" style="cursor:pointer;border:1px solid #cbd5e1;background:#f1f5f9;border-radius:6px;padding:4px 8px">访客</button>
+    <button data-st="member" style="cursor:pointer;border:1px solid #2563eb;background:#eff6ff;border-radius:6px;padding:4px 8px">会员</button>
+    <button data-st="senior" style="cursor:pointer;border:1px solid #16a34a;background:#f0fdf4;border-radius:6px;padding:4px 8px">资深</button>
+    <button data-st="reset" style="cursor:pointer;border:1px solid #ef4444;background:#fef2f2;border-radius:6px;padding:4px 8px">重置</button>
+  </div>
+  <div style="margin-top:6px;color:#64748b;font-size:11px">仅演示用，不影响正式数据</div>
+</div>
+<script>
+(function(){
+  if(location.search.indexOf('demo')<0) return;
+  var p=document.getElementById('demoPanel'); if(p) p.style.display='block';
+  var US='cruise_users_v1', SE='cruise_session_v1';
+  function set(st){
+    try{
+      if(st==='guest'){ localStorage.removeItem(SE); }
+      else if(st==='reset'){ localStorage.removeItem(US); localStorage.removeItem(SE); }
+      else {
+        var visits = st==='senior'?99:1;
+        var users = JSON.parse(localStorage.getItem(US)||'{}');
+        users.__demo={pw:'demo',visits:visits,regAt:Date.now()};
+        localStorage.setItem(US,JSON.stringify(users));
+        localStorage.setItem(SE,'__demo');
+      }
+      location.reload();
+    }catch(e){ alert('当前环境(localStorage)不可用，请用本地服务器(http)打开：\n'+e.message); }
+  }
+  document.querySelectorAll('#demoPanel button').forEach(function(b){
+    b.addEventListener('click',function(){ set(b.getAttribute('data-st')); });
+  });
+})();
+</script>
 <div id="updateToast" class="update-toast">
   <span id="updateToastMsg"></span>
   <button type="button" onclick="applyUpdate()">刷新</button>
@@ -3084,21 +3848,19 @@ loadFleetLive().then(live=>{
     if(mn){ mn.textContent=lang==='en'?'Map shown on desktop (WorkBuddy).':'地图在桌面端（WorkBuddy）显示。'; }
   }
   if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){
-      navigator.serviceWorker.register('./sw.js').then(function(reg){
-        reg.addEventListener('updatefound',function(){
-          var installing=reg.installing;
-          if(!installing) return;
-          installing.addEventListener('statechange',function(){
-            if(installing.state==='installed' && navigator.serviceWorker.controller){
-              var msg=document.getElementById('updateToastMsg');
-              if(msg) msg.textContent=(lang==='en'?'New version available':'有新版本');
-              showUpdateToast();
-            }
-          });
+    navigator.serviceWorker.register('./sw.js').then(function(reg){
+      reg.addEventListener('updatefound',function(){
+        var installing=reg.installing;
+        if(!installing) return;
+        installing.addEventListener('statechange',function(){
+          if(installing.state==='installed' && navigator.serviceWorker.controller){
+            var msg=document.getElementById('updateToastMsg');
+            if(msg) msg.textContent=(lang==='en'?'New version available':'有新版本');
+            showUpdateToast();
+          }
         });
-      }).catch(function(){});
-    });
+      });
+    }).catch(function(){});
   }
   function showUpdateToast(){ var t=document.getElementById('updateToast'); if(t) t.style.display='flex'; }
   function applyUpdate(){ var t=document.getElementById('updateToast'); if(t) t.style.display='none'; if(navigator.serviceWorker&&navigator.serviceWorker.controller){ navigator.serviceWorker.controller.postMessage('skipWaiting'); } setTimeout(function(){ window.location.reload(); },200); }
