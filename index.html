@@ -25,6 +25,7 @@
     --shadow:0 2px 12px rgba(26,75,140,.07);
   }
   *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
     background:var(--bg);color:var(--text);line-height:1.6}
   header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:26px 30px}
@@ -110,6 +111,7 @@
   .tag.red{background:#fde8eb;color:var(--red)}
   .tag.building{background:#e6f4f5;color:var(--teal)}
   .tag.ordered{background:#eef0f5;color:#5b6b8c}
+  .tag.delivered{background:#eaf4ea;color:var(--green)}
   .kv{font-size:12.5px;color:var(--muted);margin:3px 0}
   .kv b{color:var(--text);font-weight:600}
   .co-url{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
@@ -316,8 +318,8 @@
 .ic-video{display:inline-flex;align-items:center;gap:4px;margin-top:8px;color:#fff;background:var(--navy);padding:4px 12px;border-radius:999px;font-size:12px;text-decoration:none}
 .ic-video:hover{background:var(--teal)}
 .lc-img{width:30px;height:30px;border-radius:7px;object-fit:contain;margin-bottom:6px;background:#f3f7fa}
-  .wm{position:fixed;inset:0;z-index:150;pointer-events:none;display:none;overflow:hidden}
-  .wm span{position:absolute;transform:rotate(-24deg);color:rgba(11,37,69,.09);font-size:15px;font-weight:700;white-space:nowrap}
+  .wm{position:fixed;top:0;left:0;width:100vw;height:100vh;max-width:100%;z-index:150;pointer-events:none;display:none;overflow:hidden}
+  .wm span{position:absolute;transform:rotate(-24deg);transform-origin:center;color:rgba(11,37,69,.09);font-size:13px;font-weight:700;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:clip}
   body.nocopy{-webkit-user-select:none;user-select:none}
   @media (max-width:768px){ .userbox .uinfo{font-size:12px;padding:4px 8px} .userbox .ubtn{padding:6px 10px;font-size:12px} .userbox .ulevel{display:none} }
 </style>
@@ -1356,7 +1358,7 @@ const orders = [
   {name:"Celebrity Xcite（名人激发号）", brand:"名人游轮 Celebrity", company:"皇家加勒比集团", cls:"Edge 级", gt:"141,000", pax:3276, builder:"Chantiers de l'Atlantique（法）", deliver:"2028-01-01", status:"订单", note:"Edge 级新船。"},
   {name:"Carnival Tropicale（嘉年华热带号）", brand:"嘉年华邮轮 Carnival", company:"嘉年华集团", cls:"Excel 级", gt:"183,900", pax:5400, builder:"Meyer Werft（德）", deliver:"2028-03-01", status:"订单", note:"Excel 级下一代第二艘。"},
   {name:"Explora VI（意铂六号）", brand:"意铂 Explora Journeys", company:"MSC 邮轮", cls:"Explora 级", gt:"64,000", pax:1000, builder:"Fincantieri（意）", deliver:"2028-01-01", status:"订单", note:"LNG 动力奢华，2028 年加入船队。"},
-  {name:"爱达·花城号 Adora Flora City", brand:"爱达邮轮 Adora", company:"爱达邮轮", cls:"国产大型邮轮 2 号", gt:"142,000", pax:5246, builder:"上海外高桥造船", deliver:"2026-12-31", status:"在建", note:"第二艘国产大型邮轮（H1509），姐妹船爱达·魔都号，计划 2026 年底交付；船籍预计巴拿马。"}
+  {name:"爱达·花城号 Adora Flora City", brand:"爱达邮轮 Adora", company:"爱达邮轮", cls:"国产大型邮轮 2 号", gt:"141,900", pax:5232, builder:"上海外高桥造船", deliver:"2026-11-06", status:"已交付", note:"第二艘国产大型邮轮（H1509），爱达·魔都号姐妹船。2026-11-06 上海外高桥交付、11-12 试运营抵广州南沙、11-22 广州南沙商业首航（广州—香港—越南顺化 6 天 5 晚）；总长 341m、型宽 37.2m、14.19 万总吨、2130 间客房、满载 5232 客、28 间餐厅酒吧。首航季由郭晶晶任启航大使，另推南洋风情线、香港跨年航次及东南亚六国海丝发现之旅。"}
 ];
 
 const ports = [
@@ -2665,8 +2667,8 @@ function renderOrders(){
       cd=(lang==='en'?'≈ '+months+' mo ':'约 '+months+' 个月 ')+(lang==='en'?days+' d':days+' 天');
       cdCls='pending';
     }
-    const statusTxt = o.status==='在建' ? (lang==='en'?'Building':'在建') : (lang==='en'?'Ordered':'订单');
-    const statusCls = o.status==='在建' ? 'building' : 'ordered';
+    const statusTxt = o.status==='已交付' ? (lang==='en'?'Delivered':'已交付') : (o.status==='在建' ? (lang==='en'?'Building':'在建') : (lang==='en'?'Ordered':'订单'));
+    const statusCls = o.status==='已交付' ? 'delivered' : (o.status==='在建' ? 'building' : 'ordered');
     const deliverTxt = o.deliver.replace(/-/g,'/');
     return `<div class="card order">
       <h3>${o.name}</h3>
@@ -3556,8 +3558,9 @@ function buildWatermark(){
   if(!wm){ wm=document.createElement('div'); wm.className='wm'; wm.id='wm'; document.body.appendChild(wm); }
   const n=getSession(); const d=new Date().toLocaleDateString();
   const txt=(n?('会员：'+n+'  '):'')+d+'  国际邮轮行业资料库';
-  let html=''; const cols=6, rows=12;
-  for(let r=0;r<rows;r++){ for(let c=0;c<cols;c++){ const left=(c*17)+(r%2?8:0); const top=(r*9); html+='<span style="left:'+left+'%;top:'+top+'%">'+txt+'</span>'; } }
+  let html=''; const narrow=window.innerWidth<768; const cols=narrow?4:6, rows=narrow?14:12;
+  const stepX=narrow?22:16;
+  for(let r=0;r<rows;r++){ for(let c=0;c<cols;c++){ const left=(c*stepX)+(r%2?(narrow?10:8):0); const top=(r*(narrow?8:9)); html+='<span style="left:'+left+'%;top:'+top+'%">'+txt+'</span>'; } }
   wm.innerHTML=html;
 }
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
